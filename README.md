@@ -23,6 +23,7 @@ I put these together after clicking through the dashboard and reading the docs e
 - `callkaro-prompt-style` for the plain-text house style: de-markdown, banners, SSML pauses, custom begin message, placeholder-safe rewrites
 - `callkaro-conversational-voice` for making voice agents sound human: short turns, goals over scripts, example exchanges, rationed fillers, prompt size vs latency, Hinglish and multilingual switching, testing
 - `callkaro-language-switching` for implicit, silent language switching: the paste-in Section 0A, the config-agreement table (`language_switch_min_words`, `allowed_languages`, transcriber, `end_call_msg`), a 12-utterance test script, failure fixes
+- `callkaro-language-packs` for per-language packs (Hindi/Hinglish, Tamil, Telugu, Kannada, Malayalam): re-author-never-translate, preferred spoken words, English words natives keep, honorifics, transcriber mishearings, language parity between sibling versions
 - `callkaro-conversational-agents` for writing a semi-scripted agent body: SAY vs composed lines, the paste-in Section 0B, call-flow steps, objections, the fifteen cases, writing each Indian language, review checklist
 - `callkaro-agent-design` for designing an agent before any prompt: intake, choosing single prompt vs multi-prompt vs pathway, base vs capability, sizing, precompute in pre-call functions, the design deliverable
 - `callkaro-functions` for pre-call, in-call, on_connected and post-call functions: contracts, execution order, global vs scoped, internal metadata, override and failsafe patterns, skeleton code
@@ -34,14 +35,14 @@ I put these together after clicking through the dashboard and reading the docs e
 
 ### Claude Code plugin (recommended)
 
-This repo is a Claude Code plugin marketplace. One plugin, twenty-three skills.
+This repo is a Claude Code plugin marketplace. One plugin, twenty-four skills.
 
 ```
 /plugin marketplace add TejasLamba2006/callkaro-skills
 /plugin install callkaro-skills@callkaro
 ```
 
-Restart Claude Code after install. Type `/` plus the skill name to confirm it shows up, e.g. `/callkaro-calls-api`. The plugin manifest lives in `.claude-plugin/` and lists all twenty-three skills, so updates come through `/plugin update`.
+Restart Claude Code after install. Type `/` plus the skill name to confirm it shows up, e.g. `/callkaro-calls-api`. The plugin manifest lives in `.claude-plugin/` and lists all twenty-four skills, so updates come through `/plugin update`.
 
 ### npx skills CLI (any harness)
 

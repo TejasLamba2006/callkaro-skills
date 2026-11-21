@@ -7,6 +7,8 @@ description: Review a CallKaro voice agent or find the root cause of a bad call.
 
 Two jobs, one discipline: find the cause before touching the prompt. The failure to avoid: someone pastes an issue into an LLM, it appends another rule, the rule ships, and nobody knows why the issue happened or whether it is fixed. Each patch adds duplication and contradiction until the prompt cannot be maintained.
 
+Reference files: `REFERENCE-failure-modes.md` (known causes by symptom, fix for each), `REFERENCE-rca-protocol.md` (deep RCA steps, minimal-change ladder, report template), `REFERENCE-health-index.md` (0 to 100 design-first score).
+
 Companions: `callkaro-agent-design` (what a good design looks like), `callkaro-conversational-agents` (prompt body), `callkaro-functions`, `callkaro-post-call`, `callkaro-qa-framework` (scored review plus simulations), `callkaro-qa-grader` (grading tester calls), `callkaro-cli` (commands).
 
 ## Review order

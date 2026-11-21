@@ -9,6 +9,10 @@ How to write the body of the prompt so Section 0B (`TEMPLATE-B.md`) works: which
 
 Companions: `callkaro-language-switching` (Section 0A, the multilingual half), `callkaro-conversational-voice` (why turns sound human, evidence), `callkaro-prompt-style` (plain-text house style), `callkaro-voice-agents` (config fields), `callkaro-qa-grader` (grading test calls).
 
+Paste-ready prompt patterns for recurring failures (classify the customer's turn before replying): `REFERENCE-prompt-patterns.md`.
+
+Per-language word lists, register notes and the localization method (re-author, never translate; language parity diff): `callkaro-language-packs`.
+
 ## Pick the pieces
 
 - Multilingual agent: Template A (`callkaro-language-switching`).

@@ -62,6 +62,8 @@ Pre-call order inside step 1 and 2, from the backend source (read Nov 2026):
 
 That is why one pre-call can execute many times in a call (once per node, plus the merged run, plus once per switch if flagged). Keep them idempotent and cheap.
 
+Order between two pre-calls of the same protocol is not guaranteed (field-observed). `update_call_data: true` puts a function ahead of prompt-rewriting ones, not ahead of another `true` function, and array position does not control it; the platform may also move a function to the end of the array on save. Never split a producer and its consumer into two pre-calls: inline the producer at the top of the consumer. Race tell: a field the consumer sets unconditionally is empty while its input is present. Merging stops at two pre-calls, one per protocol, because only `true` may add metadata keys and only `false` may rewrite the prompt. Prove a merge safe by running old and merged source over the same fixtures. A pre-call that raises stops the dial (`PRE_CALL_FN_FAILED`, 0 seconds): that is how a gate is built, and it looks identical to a signature or flag mismatch, so check the source for `raise` and the metadata for the function's own reason keys. Name diagnostic keys without a leading underscore, or cleanup deletes them before the record is saved. In-call functions cannot read pre-call metadata; details in `callkaro-voice-agents/REFERENCE-function-runtime.md`.
+
 ## Global vs capability or node scope
 
 | Type | Global (top-level `functions`) | Inside a capability or node |
@@ -94,6 +96,7 @@ That is why one pre-call can execute many times in a call (once per node, plus t
 - In-call functions update them as the call progresses.
 - A cleanup post-call function deletes every `_` key so internal state never shows in call history.
 - Post-call functions may run concurrently, so one that needs an internal value reads it from `context.functions_called` (the immutable log of in-call results), not from metadata cleanup may already have removed.
+- Do not add a protected-keys allowlist to cleanup: it pollutes the CRM payload and lets a re-dial inherit a stale internal flag. A post-call function can write `context.post_call.<key>` without the key being in the `postcall` array.
 
 ## In-call functions
 

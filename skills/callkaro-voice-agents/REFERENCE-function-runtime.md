@@ -254,7 +254,100 @@ platform calls on every capability switch.
 Test these on a throwaway version, one change per call, reading the object back after each.
 
 
+## Field-verified behaviour (from call records and logs)
+
+Observed on live agents, not read from platform code. Each item is a fact about what a call did.
+
+### What reaches the in-call model
+
+| Field | Reaches the model? |
+|---|---|
+| `systemprompt` and the five snippets (`model_response_snippet`, `language_switch_snippet`, `security_guardrails_snippet`, `function_calling_snippet`, `hold_call_snippet`) | Yes, together, every turn |
+| A function's `description` | Yes, every turn, as part of the tool schema |
+| A source_code function's Python signature and docstring | Yes. They are the tool schema; the model copies docstring examples closely |
+| `parameters[]` on a source_code function | No. Dead config at runtime. Simulations still build the schema from it |
+| `source_code` body | No, it runs server-side |
+| `customPronunciations` | No. Applied at TTS time; stored agent turns keep the original text |
+| `preFormatVariables` output | Yes, as the substituted value |
+
+- In one agent, every logged call of a tool used the argument names from the signature; none used the different names listed in `parameters[]`.
+- Put argument rules in the signature names and docstring, not in `parameters[]`.
+- Treat every function `description` as prompt text. When a rule or language set changes, grep descriptions for it and sweep them for foreign script, which leaks into speech.
+- `customPronunciations` appear to apply as plain substring replacement in key order. Assumed, not proven. Order keys longest first and leave out keys that are substrings of other words.
+
+### In-call functions cannot read pre-call metadata
+
+- In a Python `custom_in_call` function, `getattr(ctx, "call_metadata", {})` resolved to empty, including for keys a `custom_pre_call` with `update_call_data: true` wrote. The same keys were on the call record and post-call JavaScript read them as `context.call_metadata`.
+- Whether the attribute is absent or present but empty is not established. The `getattr` default hides both, so the tool returns a plausible business rejection and nothing in the logs points at metadata.
+- Never gate an in-call function on a metadata value. Pass the value as a typed parameter, return it from an earlier in-call tool, or render it into the prompt with a prompt-rewriting pre-call so the model can pass it.
+- Before flipping a mock to live (`MOCK = False`), check whether the live HTTP payload reads metadata. That field goes out empty.
+- Tell: one mocked in-call tool fails on one required field while every other mock succeeds.
+
+### Pre-call order, cost and proof of execution
+
+- Two `custom_pre_call` functions that both have `update_call_data: true` have no guaranteed order between them. Position in `functions[]` does not control it, and the platform may move a function to the end of the array on save.
+- Never split a producer and its consumer into two pre-calls. Inline the producer at the top of the consumer's body. Add new derived logic inside the existing `update_call_data: true` function.
+- Race tell: a field the consumer sets unconditionally is empty while its input is present, so the consumer ran first.
+- When an agent needs new metadata keys and a rewritten prompt, merging stops at two pre-calls, one per protocol: only `update_call_data: true` may add keys; only `update_call_data: false` may rewrite the prompt, and it may only overwrite existing keys.
+- Every pre-call adds to time-to-first-ring on every call, even when its body exits at once. The cost shows as ring delay, not in `avg_llm_ttft`.
+- Pre-calls never appear in `functions_called`, which lists in-call and post-call functions only.
+- Proof a pre-call ran: compare the record's `call_metadata` with the version's declared placeholders. Keys matching declared placeholders are input and prove nothing; only a key the function itself invents proves it ran. Name diagnostic keys without a leading underscore, because the cleanup function deletes every `_` key before the record is saved. A missing invented key means the code never reached that line.
+- A pre-call that raises stops the dial: the call is not placed and is saved with `hangup_reason: PRE_CALL_FN_FAILED` at 0 seconds. A deliberate gate and a signature or flag mismatch look the same. Read the function source for `raise` and the call metadata for the function's own reason keys: present means the code ran and chose to stop, absent means it never ran. Only a raise stops the dial; a failure value written to metadata still places the call.
+
+### Call direction and leg numbers in `call_data`
+
+No doc lists the keys of `call_data`; only `call_data.get("name")` appears in a reference example. Observed values:
+
+| Call type | `direction` | `name` |
+|---|---|---|
+| Inbound | `inbound` | `inbound` |
+| Outbound via `cku calls make --test` | `outbound` | `outbound-test` |
+| Outbound from the dashboard test form | `outbound` | `agent-test` |
+
+- `name` is certainly in `call_data`; `direction` is on the call document and probably in `call_data`. Read both.
+- The call document uses `from` and `to`. A `from_number` / `to_number` convention did not fire on one account. Read both pairs.
+- A dashboard `agent-test` leg has the account's own number in `from` and an empty `to`. On an inbound leg, `to` is the account's number. Inbound calls arrive with no campaign metadata.
+- Gate on exact membership: lowercase both keys and test `"inbound" in (direction, name)`. Fail safe to "not inbound" when neither is present. Treating `agent-test` as inbound writes the account's own number as the customer's.
+- Resolve the customer's number by elimination: collect every leg number, drop any that matches the account's numbers (`cku numbers list`), keep what remains, accept only a full 10 digits, never blank an existing value.
+
+### Which version and config a call ran
+
+- `publishedVersionsByLanguage` can hold a different published version per language. A call that resolves to a language up front runs that version. A call that starts in one language and switches implicitly mid-call stays on its starting version (when `switchableLanguages` is empty). An edit to one version reaches only calls that resolve to it.
+- `advancedAbTestRules` evaluate the dial payload. A field filled in later, even if visible in the CSV export, does not count. A lead that matches no rule falls to `publishedVersionsByLanguage` for the language the CRM stamped on it. A `returnType: version` rule that fires on about half the leads means its key is missing from the dial payload.
+- The published pointer can stay on one version while that version's config is edited in place, and version history does not show it. Every call record carries `configuration` (LLM model, temperature, transcriber, voice) as used at call time. To date an in-place edit, sample one call per day and diff `configuration`.
+- Before patching, read `publishedVersionsByLanguage`, not only `publishedVersionId`, and say which languages the patch does not cover.
+
+### The language switch tool hands the call to another version
+
+- When `switchableLanguages` is populated, the runtime tool `switch_agent_language({"language_code": "hi"})` does more than change output language: the call continues on the version published for that language.
+- `when_to_transfer` is not a gate. It fired on turn one against a plain English reply despite a four-word rule written there.
+- After a transfer the whole call record is attributed to the destination version, so its connect and conversion rates include already-engaged calls. In one 30-day comparison, 83.7% of a version's records were transfer legs and it looked like 93% connect against 40-50% for cold outbound.
+- `post_call_user_req_lang_change` under-reported transfers by about 38 times (84 flagged of 3,215). Find transfer legs by grepping transcripts for the transfer line, or suspect them when a version connects above about 80%.
+- Leave `switchableLanguages` empty on an agent that handles all its languages in one version. Implicit switching then comes from `language_switching: true`, the prompt and `language_switch_snippet`, and nothing hands the call away. Populate it only when a separate version is published per language.
+- Symptoms of an unintended hand-off: the agent speaks lines the tested version does not have, or `functions_called` shows a function the version lacks. In a simulation, `switch_agent_language` in `functions_called` confirms the field is live.
+- An export may not serialise `switchableLanguages` (`switchableAgents` probably the same), so a write-then-export check can report a persisted field as missing. Confirm behaviourally.
+
+### `end_call_msg` is a substring match
+
+- An entry matches as a substring of the agent's spoken turn. A prefix before it and punctuation after it still fire. Any other wording difference never fires: no fuzzy match, no language metadata on entries. A trailing danda or full stop not in the entry did not matter.
+- A short entry (`bye`) fires wherever it appears in any agent turn.
+- `ended_by: end_call_msg_match` on a record proves the matcher fired; `max_turns` means it never did. `ended_by` does not say which entry or language matched.
+- `hangup_reason: PARTICIPANT_REMOVED`, with the record closing about 2 seconds before TTS finishes, is the normal auto-disconnect signature, not a bug.
+- Write closing rules as "end the turn with this exact sentence". A short acknowledgement before it is safe, so a one-turn confirm-and-close works. Never let the model paraphrase the sentence.
+- When a reviewer supplies a closing line, compare it with `end_call_msg` character for character and swap near-misses for the listed phrase. After any prompt rewrite, assert every `end_call_msg` string still occurs in the prompt.
+- Medium confidence, 14 closings: when the persona may add a word inside a closing (a vocative), list the closing's final clause, not the whole line. Back-test: every real final turn should match, no mid-call agent turn should match, and each entry should occur in the prompt only inside closings. A closing with variable text cannot be a full-line entry; its fixed final clause can.
+- Medium confidence, inferred from a log timeline: an `end` function called in the same response as the closing line decides the end before the closing is heard. Playout finishing early on any caller sound then cut the closing and the call, and the model copied the function name into the spoken text in about 1 of 10 closings. A prompt rule cannot remove either fault.
+
+### Post-call functions
+
+- `context.functions_called` is per-call and immutable. Read in-call results from it, never from `_` metadata, which cleanup removes in no guaranteed order.
+- Do not add a protected-keys allowlist to the cleanup function. It pollutes the CRM payload the cleanup exists to sanitise, and a re-dial can inherit a stale internal flag and report a wrong price.
+- Do not treat a value that every in-call invocation rewrites, recovery and error paths included, as a record of what was offered.
+- A post-call function can write `context.post_call.<key>` without that key being in the version's `postcall` array. CRM-bound keys written by a function need no declaration.
+
 ## Probe recipe (to re-measure or go deeper)
+
+A clone made with `--language` may take that language's published slot (observed once on an older official CLI build, not checked on `cku`). Read `publishedVersionId` right after cloning.
 
 1. Clone a version: `ck agents clone-version <agent> --versions <src> --name "<probe name>" --prompt-type 2
    --language hi`. Never probe on a live or published version.

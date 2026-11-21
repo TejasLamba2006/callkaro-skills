@@ -18,6 +18,8 @@ Four inputs only:
 
 It does NOT see the agent's prompt, function code or any other configuration. A description that leans on prompt-only terms ("the Step 3 outcome", "scenario S2") cannot be filled correctly. Define everything in the description itself.
 
+A function-written key needs no declaration: a post-call function can set `context.post_call.<key>`, and CRM-bound keys it writes need no entry in the `postcall` array. When a workflow branches on a post-call value, have a post-call function map the extracted evidence to a closed enum with the same option values as the matching CRM attribute, and branch on that (observed once, low confidence). Make the function fail safe: on error set values that lead to a later retry, not to an end or an immediate re-call.
+
 ## Choosing variables
 
 - Start from the outputs the client needs in the SOW or call-flow document.

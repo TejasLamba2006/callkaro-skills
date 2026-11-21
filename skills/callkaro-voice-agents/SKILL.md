@@ -162,6 +162,8 @@ surface (language switching, STT, TTS, LLM, VAD, turn handling), what `ctx.userd
 into the call log, and a recipe to re-measure all of it. Read it before writing a custom function that needs
 more than its arguments.
 
+Its last section holds field-verified behaviour: what reaches the in-call model, why in-call functions cannot read pre-call metadata, pre-call order, cost and the raise-stops-the-dial rule, `call_data` direction and leg numbers, which version and config a call ran, the language switch tool handing the call to another version, and the `end_call_msg` substring match.
+
 ### What the account actually uses (301-agent survey, 27 agents deep-exported)
 
 Function type frequency: `custom_post_call` 20, `custom_pre_call` 19, `custom_in_call` 15, `end` 11 (+7 capability-scoped), `transfer` 6, `keep_call_on_hold` 3, plus WhatsApp-specific types (`whatsapp_post_call`, `send_to_whatsapp`).
@@ -327,6 +329,8 @@ Things the platform does that no setting or prompt line shows you. Each one expl
 - **VAD values are converted before use**, and not all the same way: `threshold` is divided by 10, `silence_duration` is converted from milliseconds to seconds, and `min_speech_duration` is used as raw seconds. Read the dashboard helper text for each unit and check the stored value after an API write.
 - **Voicemail and hold are string matches.** A fixed list of phrases is checked against the call's speech. "person is not available" hangs the call up at once as voicemail, and "वन मोमेंट" is treated as a hold request. Keep such phrases out of anything the bot is scripted to say or to repeat back, and remember a real person saying "one moment" is put on hold.
 - **`end_call_msg` matching has no speaker filter.** The call ends when a listed closing phrase is matched, even if the **customer** said it. Make closing lines specific enough that a caller will not say them ("Thank you for your time, have a good day" rather than "ok bye").
+- **`end_call_msg` is a substring match on the agent's turn.** A prefix and trailing punctuation still fire; a paraphrase never does, and a short entry fires wherever it appears. `ended_by: end_call_msg_match` proves the matcher fired, `max_turns` that it never did. Details in `REFERENCE-function-runtime.md`.
+- **`switchableLanguages` hands the call to the version published for that language**, and the whole record is then attributed to that version. Leave it empty on a single-version multilingual agent.
 - **`insert_metadata_in_prompt`** (dashboard: Formatting, Pre Format Variables, "Insert Metadata in System Prompt") decides whether the call metadata is added to the system message the platform assembles from the base prompt, snippets, the active capability or node and its transitions. With it off, the model sees only the `{{vars}}` you placed yourself. The exact assembly order was not captured in the source read; pull one call's runtime prompt from the log before relying on position.
 - Switching, pre-call order, `{{key}}` freezing and the tool-call rules: `callkaro-agent-design` (pathway mechanics) and `callkaro-functions` (execution order, what the platform does around an in-call tool).
 

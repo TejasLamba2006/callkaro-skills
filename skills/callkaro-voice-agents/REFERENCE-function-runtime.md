@@ -77,6 +77,10 @@ credit_utils, database, email_utils, error_handler, file_utils, get_best_llm, ge
 mail_utils, openai_utils, prompt_snippets, secrets_utils, socket_notifier, tts_cache, webhook_utils,
 whatsapp_utils`, and some client-specific modules. Contents not inspected.
 
+## Connection hook (`JobContext`)
+
+Advanced `on_connected` functions get `JobContext`, not `RunContext`. On the inspected runtime, `ctx.primary_session` returns the session once it has started and raises `RuntimeError` if none is registered. Resolve `session.current_agent` when a delayed action fires. Copy `agent.chat_ctx`, add a separate internal message, then await `agent.update_chat_ctx(...)`. The base instructions stay separate. Verify custom-function save support, provider handling, and persistence after node or language switches. See `callkaro-functions/TEMPLATES.md` for a timed example.
+
 ## In-call functions
 
 Signature: `async def name(ctx: RunContext, arg: type = default) -> dict`.

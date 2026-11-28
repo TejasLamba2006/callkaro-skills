@@ -19,7 +19,7 @@ Per-language word lists, register notes and the localization method (re-author, 
 - Semi-scripted agent, any number of languages: Template B.
 - Fully scripted agent (80 to 90 percent of lines written out): Template B not needed; Template A only if multilingual.
 
-Steps: pick, fill every `[[FILL]]` (no marker may reach a live call), paste A then B at the very top, start your own body at Section 1, make the config match (table in `callkaro-language-switching`), write the body with this skill, test, then debug by root cause. Static text first keeps the cached prefix long; per-call data goes last.
+Steps: pick, fill every `[[FILL]]` (no marker may reach a live call), put the speech-only output contract first, then A and B in order, then start your body at Section 1, make the config match (table in `callkaro-language-switching`), write the body with this skill, test, then debug by root cause. Static text first keeps the cached prefix long; per-call data goes last.
 
 ## Script or compose: one test
 

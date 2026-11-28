@@ -7,7 +7,7 @@ description: Implicit language switching for multilingual CallKaro voice agents.
 
 The caller's language decides the agent's, with no menu and no announcement. This skill is the rule set that makes that testable, plus the config that must say the same thing as the prompt. Distilled from production multilingual agents.
 
-Paste-in block: `TEMPLATE-A.md` (Section 0A, at the very top of the system prompt, above Section 1). Companions: `callkaro-conversational-agents` (Template B and the call-flow guideline), `callkaro-voice-agents` (field reference), `callkaro-conversational-voice` (why turns sound human).
+Paste-in block: `TEMPLATE-A.md` (Section 0A, after the speech-only output contract and before Section 0B or Section 1). Companions: `callkaro-conversational-agents` (Template B and the call-flow guideline), `callkaro-voice-agents` (field reference), `callkaro-conversational-voice` (why turns sound human).
 
 Per-language word lists, register notes and the localization method (re-author, never translate; language parity diff): `callkaro-language-packs`.
 

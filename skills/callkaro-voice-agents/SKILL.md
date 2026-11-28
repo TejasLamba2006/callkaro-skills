@@ -267,7 +267,7 @@ Call initiation: user speaks first, agent natural, or agent with custom message 
 
 ### Time limit is a design input, not a default
 
-`time_limit` (seconds) in the 301-agent account ranged from 180s (a one-shot opener) to 10000s (a long dealer-negotiation bot), with most qualifiers landing 300–900s. Set it from your script length, not from a template: a 5-minute call does not need 1500s of headroom, and a long negotiation bot that inherits 300s gets cut off mid-flow. Size it as (longest realistic path × turns per beat) with slack, and note that `switch_capability` chains (start → negotiation → ocb → end) each continue the same clock.
+`time_limit` (seconds) in the 301-agent account ranged from 180s (a one-shot opener) to 10000s (a long dealer-negotiation bot), with most qualifiers landing 300–900s. Set it from your script length, not from a template: a 5-minute call does not need 1500s of headroom, and a long negotiation bot that inherits 300s gets cut off mid-flow. Size it as (longest realistic path × turns per beat) with slack, and note that `switch_capability` chains (start → negotiation → ocb → end) each continue the same clock. For a model-facing wrap-up cue before this hard limit, use `callkaro-functions`, Timed wrap-up on connection.
 
 ### Silence settings: three knobs, not one
 
@@ -286,6 +286,8 @@ Version-level `vad_configuration` exposes:
 - `interrupt_speech_duration` (seconds, default `0.5`) and `interrupt_min_words` (0–4, default `3`): general barge-in tuning.
 
 In multi-prompt (type 2) and pathway (type 3) agents, each entry in `capabilities[]` can override manual interruption duration via `"vad_configuration": { "manual_interruption_duration": <0.3..5> }` (**Capability VAD Overrides** / **Node VAD Overrides** in the dashboard; all other VAD keys inherit from the version). Set a longer duration on greeting/disclosure/OTP-readout stages and a shorter duration (`0.5`–`0.8`s) on negotiation and open Q&A stages.
+
+**Acknowledgements:** `vad_configuration.non_interruptible_words` suppresses barge-in when the whole transcript consists of listed phrases. See `REFERENCE-non-interruptible-words.md` for the complete copy-ready array, override behavior and audio checks.
 
 #### Recommended baseline VAD and call settings (create / review only)
 

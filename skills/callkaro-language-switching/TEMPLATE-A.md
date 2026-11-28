@@ -1,6 +1,6 @@
 # Template A: Section 0A (implicit language switching)
 
-Paste above Section 1 of any agent with `language_switching` on. Replace every `[[FILL: ...]]` before it reaches a live call. Pair with the rules and config table in `SKILL.md`; N in 0A.1 must equal `language_switch_min_words`.
+For agents with `language_switching` on, paste after the speech-only output contract and before Section 0B or Section 1. Replace every `[[FILL: ...]]` before it reaches a live call. Pair with the rules and config table in `SKILL.md`; N in 0A.1 must equal `language_switch_min_words`.
 
 ## Fill-in values
 
@@ -18,9 +18,7 @@ Only 0A.1 and one line in 0A.7 take values. Default for an explicit language req
 ## The block
 
 ```
-===========================================
 SECTION 0A: LANGUAGE RULES — READ FIRST
-===========================================
 These rules decide the language of every reply. They outrank any other instruction about which language to use, and they apply in every section below.
 
 0A.1 THE LANGUAGES OF THIS CALL

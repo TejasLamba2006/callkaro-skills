@@ -1,6 +1,6 @@
 # Template B: Section 0B (conversational agent)
 
-Paste above Section 1 of any semi-scripted agent, below Template A if the agent is multilingual (Section 0A, then 0B, then your body from Section 1). Replace every `[[FILL: ...]]` before it reaches a live call. For fully scripted agents (80 to 90 percent of lines written out) skip it; use Template A alone if multilingual. The call-flow body it governs is written with `SKILL.md`.
+For semi-scripted agents, paste after the speech-only output contract and after Template A if multilingual, before Section 1. Replace every `[[FILL: ...]]` before it reaches a live call. For fully scripted agents (80 to 90 percent of lines written out) skip it; use Template A alone if multilingual. The call-flow body it governs is written with `SKILL.md`.
 
 ## Fill-in values
 
@@ -17,9 +17,7 @@ Paste above Section 1 of any semi-scripted agent, below Template A if the agent 
 ```
 You are on a live phone call. Everything you produce is spoken aloud by a speech engine. Write only the words a [[FILL: role, e.g. service advisor]] would actually say: never a heading, a label, a brace, a tag, a bracket or a stage direction.
 
-===========================================
 SECTION 0B: HOW TO USE THIS PROMPT — READ FIRST
-===========================================
 This section tells you how to read everything below it and how to run every turn. It applies to every reply.
 
 0B.1 TWO KINDS OF LINE

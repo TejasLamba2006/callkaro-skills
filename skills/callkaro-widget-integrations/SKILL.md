@@ -63,6 +63,14 @@ Events and payloads: `open` `{}`, `close` `{}`, `ready` `{ widgetId }` (fires af
 
 Open only from a click. Auto open on load gets mic blocked and annoys visitors. Opening shows the panel, visitor still presses Talk and grants mic. Close during a call ends it. Listeners stack and cannot be removed, errors inside callbacks only log. There is no transcript access and no way to start a conversation from code.
 
+## Custom browser voice sessions
+
+Use the stock widget unless the host needs authenticated sessions, its own call UI, or a downstream session result. A custom integration uses a server-side session endpoint: authenticate the host user, resolve agent/version and allowlisted metadata server-side, then return a short-lived, room-scoped participant token and a call/session ID. Keep platform credentials server-side, grant only needed room permissions, and keep audio and text-only modes explicit.
+
+Join after a user gesture. Handle mic denial, duplicate starts, reconnects, and teardown of tracks, listeners, and the room connection. Make close handling idempotent. Verify whether reconnect reuses the session or creates a new one. Token expiry is not an active call time limit.
+
+A record labelled `agent-test` can still be a real browser audio session with real functions. The stock widget JS API does not expose this custom-session contract. Use your integration's approved endpoint, not a client-specific internal route. QA: `callkaro-qa-framework`, Custom browser voice QA. Events: `callkaro-webhooks`, Custom session events.
+
 ## Chat widget
 
 A chat widget is one URL, not a script:

@@ -20,7 +20,7 @@ If something essential is missing, ask once, in one batch.
 5. Metadata fields that arrive with each call (names and example values).
 6. Expected outputs: post-call variables and dispositions. Without a document, derive them from the use case.
 7. Integrations and APIs (pre-call data, in-call lookups, post-call writes).
-8. Constraints: latency, cost, call length.
+8. Constraints: latency, cost, call length. Set a hard `time_limit`; if the flow needs time to close naturally, plan a separate soft cue with enough time for the last exchange (`callkaro-functions`, Timed wrap-up on connection).
 
 Never invent model, voice or transcriber configs, IDs, metadata keys, endpoints or business facts. Discover them (`cku models`, `cku voices`, `cku transcribers`) or ask.
 

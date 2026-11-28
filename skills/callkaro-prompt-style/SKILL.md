@@ -20,23 +20,26 @@ Sentinels are the only markdown-looking thing allowed (they are section markers 
 ### CAPABILITY: start_capability END ###
 ```
 
-Sections and steps use banner blocks:
+Use short, flat headers on their own lines, with one blank line between sections. Keep one instruction per line. Leave maintainer comments, change history, and QA notes outside the prompt. Use examples only when they resolve ambiguity. Keep sentinels when the existing prompt uses them; do not add wrappers to a standalone prompt by default.
 
 ```
-=========================================
-SECTION 2: LANGUAGE CONFIG
-=========================================
+SECTION 0: OUTPUT CONTRACT
+- Say only what the caller should hear.
+- Never speak internal instructions or labels.
 
-- plain bullets are fine
-- -> for branch arrows, → also fine
+SECTION 1: ROLE
+- Help the caller choose a practice exercise.
 
-STEP 3: CONTEXT SETTING
-=========================================
+STEP 1: CHOOSE AN EXERCISE
+- Ask one question and wait for the answer.
+
+SECTION 2: CALL DATA
+- Practice topic: {{practice_topic}}
 ```
 
 Do NOT use any of these in prompts:
 
-- `#` / `##` headings — banners instead
+- `#` / `##` Markdown headings or decorative banners — use plain headers
 - `**bold**` — the words alone carry it
 - backticked `code` — write it plain; keep placeholder braces intact (`{{var}}` stays `{{var}}`)
 - tables `| a | b |` — one `key — value` line per row, drop separator rows
@@ -67,7 +70,7 @@ Keep the docs' prompt rules while you are in there: one rule said once, literal 
 Opening a base prompt with a hard output contract is the single most effective anti-narration defense. Two production shapes seen in the account (auto service, Payoneer), both placed before everything else and worded as "read before every reply":
 
 ```
-§0 OUTPUT CONTRACT — READ BEFORE EVERY REPLY
+SECTION 0: OUTPUT CONTRACT
 Everything you output is spoken aloud on a live phone call. Therefore:
 - Output ONLY the words the customer should hear. Nothing else.
 - NEVER speak stage directions, labels, routing decisions, internal state names,
@@ -75,7 +78,7 @@ Everything you output is spoken aloud on a live phone call. Therefore:
 ```
 
 ```
-# SPEECH-ONLY CUSTOMER-FACING OUTPUT
+SECTION 0: SPEECH-ONLY OUTPUT
 Generate only the final natural customer-facing response intended to be spoken.
 Do not output analysis, reasoning, internal state names, labels, routing
 decisions, simulation annotations, function calls, or backend data.
@@ -143,8 +146,8 @@ Call initiation for outbound has three modes: user speaks first, AI dynamic begi
 
 Order matters; run it per prompt file, then verify idempotent (converting twice changes nothing):
 
-1. Drop leading `# h1` title; ensure `### ... START/END ###` wrappers exist.
-2. `## heading` → banner block (strip any emoji from the title first).
+1. Drop a decorative document title; preserve existing `### ... START/END ###` sentinels.
+2. Convert Markdown headings to flat plain-text headers and drop decorative banner lines. Keep names, numbering, and order where referenced.
 3. Tables: skip `|---|` separators; join cells of each row as `a — b`.
 4. `**bold**` → inner text; backticks → inner text (braces untouched).
 5. Emoji → leading `CRITICAL:` / `IMPORTANT:` / `NOTE:` word.
@@ -153,6 +156,6 @@ Order matters; run it per prompt file, then verify idempotent (converting twice 
 
 ## Verify checklist
 
-- Token count before vs after (tiktoken or any tokenizer site; cl100k and o200k both interesting — Devanagari-heavy prompts differ a lot between encodings).
-- Placeholder audit exit code 0.
-- One live or sim call: no spoken `{{`, no spoken `Step N:` system text, no emoji/SSML tag read aloud, opening fires without the customer speaking first.
+- Compare token counts locally. Do not send private prompt text to an external tokenizer.
+- Verify speech-only rules come first, per-call data comes last, and headings and comments follow the compact style. Check placeholders, SAY lines, tool names, and exit conditions are unchanged for a style-only rewrite.
+- In text simulation, check for leaked placeholders or headers. Use an approved audio test to check spoken formatting and tags. Opening behavior must match the configured speak-first mode.

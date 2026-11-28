@@ -39,6 +39,12 @@ Turning message events on account wide does not flip every agent on. Each destin
 
 POST JSON. Key fields: `callSid`, `name` (call type), `agent`, `versionId`, `from`, `to`, `recordingUrl`, `call_duration` seconds, `time`, `transcription`, `batchId`, `hangup_reason`, `call_metadata`, `try_count` (-1 inbound, 0 first try), `post_call`, `post_call_detail`, `functions_called` (name, success, timestamp), `disposition_reason`, `conversion_status`, `next_call_scheduled`, `call_link`.
 
+## Custom session events
+
+An embedded session can use one room message for UI teardown and a separate HTTP callback for transcripts or results. A custom `call_disconnected` room message is not the public `call_ended` webhook. Do not assume the HTTP callback has either event's schema, timing, or retry policy.
+
+Record each event's transport, ID mapping, terminal reason, optional transcript/recording fields, authentication, and retry behavior. Make receipt idempotent. Verify success and receiver failure separately with staging data. A browser disconnect notification does not prove the HTTP result arrived or was saved.
+
 ## Message events payload
 
 `message_received`, `message_sent`, `template_sent` share one shape: `userId`, `agentId`, `channel`, `message_id` (CallKaro id), `msg_id` (wamid), `direction`, `type`, `body`, `template`, `template_json`, `from`, `to`, `contact_number`, `status`, `agent_phone_number_id`, `wa_campaign_id`, `timestamp`.

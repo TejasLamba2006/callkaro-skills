@@ -176,6 +176,14 @@ Or play the caller yourself (`cku test start` / `say` / `end`) when the case nee
 
 Written for human testers on real calls. Same branch list, written as tester instructions. Include every critical branch and every branch where voice, language or timing decides the outcome. No cap. The tester fills status (Pass / Fail / Blocked), a 0 to 10 score, comments and the call id.
 
+### Custom browser voice QA
+
+Report text simulation (dialogue), text-only runtime (real hooks, context, and tools), and browser audio (mic, STT/TTS, interruption, and room lifecycle) separately. Use safe fixtures and get fresh approval before live tests that can execute real functions.
+
+- During playback, say a listed acknowledgement and verify no confirmed interruption. Repeat with acknowledgement plus a clear question that meets VAD thresholds; verify playback stops. After playback, verify the acknowledgement can still count as an answer. See `callkaro-voice-agents/REFERENCE-non-interruptible-words.md`.
+- Verify one internal timer cue on the next model turn, including across a node or language switch. Check early disconnect cancels the cue, silence does not trigger unsolicited speech, and the native cap closes the session.
+- Test mic denied then granted, disconnect/reconnect, and normal and timed teardown. Verify a downstream result for the same session ID. Test receiver failure separately; closed UI is not proof of delivery.
+
 ## Scoring
 
 - **Review %** = sum of review scores / (10 x number of checks) x 100.

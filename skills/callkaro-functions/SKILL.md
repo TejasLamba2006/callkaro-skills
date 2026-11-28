@@ -40,7 +40,13 @@ note = "The customer asked for a callback on the last call." if last and last["d
 
 **In-call Python parameter types:** use scalar types only (`str`, `int`, `float`, `bool`, `None`) and annotate `-> dict`. Never use `dict`, `list`, `Any` or `Union` in parameter annotations (breaks strict tool schema); for nested payloads take `str` (JSON) and `json.loads` inside `try/except`.
 
-**`on_connected` sandbox:** signature is `async def <name>(ctx: JobContext, metadata: dict):`. Use `ctx.room`, `ctx.proc.userdata`, or `ctx.api` — `ctx.session`, `ctx.userdata` and `RunContext` are not available in `on_connected`.
+**`on_connected` sandbox:** signature is `async def <name>(ctx: JobContext, metadata: dict):`. Use `ctx.room`, `ctx.proc.userdata`, or `ctx.api`. `ctx.session` and `ctx.userdata` are `RunContext` fields, not `JobContext` fields. On the inspected backend, after session startup, `ctx.primary_session` is the session accessor; verify custom-function save support before relying on it.
+
+## Timed wrap-up on connection
+
+Keep native `time_limit` as the hard cap. Use one global `on_connected` function to schedule a **soft** deadline in the background; no tool call or caller turn starts the timer. Capture the session on connect, resolve `current_agent` when the timer fires, copy its chat context, then add one trusted internal note. Do not rebuild the base prompt or insert caller text as an instruction. Cancel pending work on job shutdown.
+
+The cue affects a subsequent model turn, not speech already queued. It won't start a reply during silence. If the product requires proactive speech, design it separately and test how it interacts with caller audio and the hard cutoff. See `TEMPLATES.md`, Timed wrap-up on connection, for the source-backed draft and verification limits.
 
 ## Execution order
 

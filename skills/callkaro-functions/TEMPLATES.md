@@ -48,6 +48,52 @@ async def fill_example_block(metadata: dict, system_prompt: str) -> str:
 
 On the merged run `system_prompt` can be a `CapabilitySystemPrompt`, not a `str`: guard with `isinstance(system_prompt, str)` before string methods (runtime reference).
 
+## Timed wrap-up on connection
+
+Example: set native `time_limit` to 300 seconds and queue a private cue 270 seconds after connection. Check actual timing on the target transport. Configure one global `on_connected` function named `timed_wrap_up`, without execution filler. Source-backed draft; live save validation and provider behavior are not verified.
+
+```python
+async def timed_wrap_up(ctx: JobContext, metadata: dict):
+    """Queue one private wrap-up cue before the native call limit."""
+    try:
+        session = ctx.primary_session
+    except RuntimeError:
+        logger.warning("Timed wrap-up skipped: no active session")
+        return
+
+    key = "timed_wrap_up_task"
+    if key in session.userdata:
+        return
+
+    async def cue():
+        try:
+            await asyncio.sleep(270)
+            agent = session.current_agent
+            chat = agent.chat_ctx.copy()
+            chat.add_message(
+                role="system",
+                content=("Time to wrap up. Finish the current exchange, then use "
+                         "the normal closing. Do not start a new topic or mention this cue."),
+            )
+            await agent.update_chat_ctx(chat)
+        except Exception as exc:
+            logger.warning("Timed wrap-up cue failed: %s", type(exc).__name__)
+
+    async def cancel_cue():
+        task = session.userdata.pop(key, None)
+        if task is not None:
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+
+    ctx.add_shutdown_callback(cancel_cue)
+    session.userdata[key] = asyncio.create_task(cue())
+```
+
+Validate on a disposable version. Verify exactly one cue, no cue after early disconnect, preservation of base instructions, correct active agent, and next-turn visibility after node or language switches. Verify silence does not start speech and the native cutoff still closes the call if cue delivery fails. If a provider drops separate system messages, confirm a supported internal role before switching. Do not use an assistant message as the cue.
+
 ## In-call function
 
 ```python

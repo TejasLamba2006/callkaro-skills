@@ -63,6 +63,7 @@ Output format when not producing the workbook:
 Interruption and silence-STT checks (config and voice layer):
 
 - Agent cuts itself off, or ignores barge-in, in one phase only: check `capabilities[i].vad_configuration.manual_interruption_duration` (**Capability VAD Overrides** / **Node VAD Overrides**, 0.3–5s) on the active capability or node first, then version-level `vad_configuration`. Version-wide tuning alone will not explain a single-phase fault.
+- Agent pauses or cuts off on acknowledgements: inspect the saved `vad_configuration.non_interruptible_words` and full STT transcript before changing the prompt. Distinguish temporary pause/resume from confirmed interruption. Check `interrupt_min_words` for real interruptions and `clear_buffer_if_not_interrupted` when a turn seems lost. See `callkaro-voice-agents/REFERENCE-non-interruptible-words.md`.
 - Caller heard only after two "hello?" silence prompts: the runtime switches from the primary `transcriber` to `secondary_transcriber` after the 2nd silence message fires. If speech starts transcribing only after silence #2, the primary transcriber failed to pick up the caller's audio and `secondary_transcriber` took over. Check the call log for the transcriber switch and verify every agent has `secondary_transcriber` set to a different provider with matching language.
 
 4. **Check existing text first.** Search the prompt and snippets for anything that already covers or contradicts the behaviour. Most "missing rules" are present but overridden elsewhere. Quote what you find.

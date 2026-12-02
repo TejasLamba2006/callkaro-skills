@@ -19,7 +19,7 @@ New skill touches four places, or it silently does not ship:
 1. `skills/<name>/SKILL.md` with frontmatter.
 2. `.claude-plugin/plugin.json` `skills` array.
 3. `README.md`: the "What is inside" bullet, plus the hardcoded skill count ("twenty-three") in the Install section.
-4. Bump `version` in both spots of `.claude-plugin/marketplace.json`.
+4. Bump `version` in both spots of `.claude-plugin/marketplace.json` and in `.claude-plugin/plugin.json` (the installed version label comes from plugin.json).
 
 Source of truth for platform facts is docs.callkaro.ai (every page also at `<url>.md`, index at `/llms.txt`) plus the live dashboard; when they disagree, dashboard wins. Skills about the `cku` CLI must track the CLI repo (`../callkaro-cli-official`) version they document. README records the docs "last checked" date; update it on a refresh.
 

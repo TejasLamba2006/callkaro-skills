@@ -53,6 +53,8 @@ v2 `POST /v2/call/campaign` needs only `name`. Each outbound call passes its own
 
 Errors worth recognising: 400 "You don't have enough credits. Recharge now!", 400 "Buy Phone Number", 403 "API KEY Mismatch", 404 "Agent not found!".
 
+Limits: a campaign request can carry up to **5,000** calls in `data`, body up to 10 MB (413 above). The response lists per-row `queued`, `scheduled` and `rejected`, with `errors[].reason` such as `dnd`; read it, do not assume every row went out. Call History export now has credit breakup columns (IVR, STT, TTS, LLM, call, analysis, total) and one column per metadata key.
+
 Both return `batch_id`. Add calls with outbound API plus that `batch_id`. Track at `/dashboard/batch-calls/{batch_id}`.
 
 ## Delete scheduled call

@@ -1,6 +1,6 @@
 ---
 name: callkaro-voice-agents
-description: Build and tune CallKaro voice agents. Use when creating agents, writing prompts, picking LLM voice transcriber, versions, A/B tests, functions, secrets, knowledge bases, post-call variables.
+description: Build and tune CallKaro voice agents. Use when creating agents, writing prompts, picking LLM voice transcriber, versions, A/B tests (rules or JavaScript routing), functions, secrets, knowledge bases, post-call variables, advanced silence strategy, gender detection, LLM failover, outbound number strategies, pathway wait nodes, commit history.
 ---
 
 # CallKaro Voice Agents
@@ -8,6 +8,10 @@ description: Build and tune CallKaro voice agents. Use when creating agents, wri
 An agent is an AI voice caller. It starts conversations, answers questions, takes actions, ends calls, then updates the CRM.
 
 Docs: https://docs.callkaro.ai/ (Guides section, Voice AI Agents)
+
+Every builder panel and field with its JSON key, UI default, range and help text, including settings the public docs omit (pause on suspected interruption, word completion grace, transcriber end-of-utterance timeout, filler timing, WhatsApp-to-call bridge): `REFERENCE-dashboard-fields.md`.
+
+Settings playbook (advanced silence, gender detection timing, LLM failover, outbound number strategies, JS A/B routing, Wait nodes, per-KB settings, commit history, Post-Call dry run), with fields, defaults and how to set each for a better bot: `REFERENCE-settings-playbook.md`.
 
 ## Setup modes
 
@@ -51,7 +55,7 @@ Store keys and tokens in Dashboard Settings Secrets as `x_secrets.NAME`. Never p
 
 ## LLM
 
-Recommended: `callkaro/arjuna-3.5-beta` for realtime voice; `callkaro/arjuna-2.5` stays supported for existing agents. Model-specific prompting, temperature, tool and guardrail notes: `REFERENCE-arjuna-3.5-beta.md`. Temperature 0 to 1, higher is more creative. Set a Secondary LLM as failover, caller never notices the switch.
+Recommended: `callkaro/arjuna-3.5-beta` for realtime voice; `callkaro/arjuna-2.5` stays supported for existing agents. Model-specific prompting, temperature, tool and guardrail notes: `REFERENCE-arjuna-3.5-beta.md`. Temperature 0 to 1, higher is more creative. Set a Secondary LLM as failover, caller never notices the switch. The platform also fails over automatically when a model is marked down (secondary first, then another provider family), except Bedrock, realtime and fine-tuned models: always set `secondary_model` from a different provider and simulate on it once. Details: `REFERENCE-settings-playbook.md`.
 
 Post-call extraction recommended model: `callkaro/krishna-2.5`.
 
@@ -132,7 +136,7 @@ One agent, many versions (language, city, goal). Run standard split by percent, 
 ((metadata.age >= 25) AND (metadata.plan == 'enterprise'))
 ```
 
-Rules run top down, first match wins. Text compare is case insensitive. Missing metadata matches `!=` but not `==`. A rule returns a Version directly, or a Language (then standard split, published version, default config in that order). Splits inside a rule must total 100.
+Rules run top down, first match wins (or route with a JavaScript `route(context)` function instead: `advancedAbTestMode: "js"`, dry-run with `cku agents ab-advanced <id> --test --js @route.js --metadata '{...}'`; see `REFERENCE-settings-playbook.md`). Text compare is case insensitive. Missing metadata matches `!=` but not `==`. A rule returns a Version directly, or a Language (then standard split, published version, default config in that order). Splits inside a rule must total 100.
 
 **Always end the rule chain with a trailing `else`.** City/state rules are string equality on whatever key the CRM sends (`lead_information_city` in the Spinny account). Without a final else, leads whose city key is missing or spelled differently fall through to standard A/B and then published-version resolution — not necessarily your base version. Missing metadata matches `!=` but never `==`, so an equality-based chain silently drops those leads.
 
@@ -204,6 +208,8 @@ Design, prompt, function, post-call, review and QA guidance for these agents: `c
 
 Attach large reference material that will not fit in the prompt. Add a Say While Executing line such as "Ek min sir, abhi dekh kar batata hu" so the caller hears something during lookup.
 
+Each attached KB has its own settings in `knowledge_base_config.per_kb[kbId]`: `when_to_use` (required, <= 300 chars, the line the model uses to pick the KB), `query_prompt`, `top_k` (3-5), `similarity_pct` (default 75). Use `cku kb attach/detach`, which merge `per_kb`; a raw `--set` replaces it whole. See `REFERENCE-settings-playbook.md`.
+
 ## Call Memory, voice rotation, fillers, agent transfer, pronunciations
 
 Five dashboard settings that replace work people otherwise do in the prompt or in code.
@@ -263,7 +269,7 @@ Extract Customer Name, Email, Interested Product, Appointment Date. Types: Text,
 
 ## Key configs
 
-Call initiation: user speaks first, agent natural, or agent with custom message plus initial delay. Call termination: custom closing message ends the call. Call settings: Indian number format, auto reschedule, followup, background noise plus volume, noise cancellation (use Callkaro strategy; strength `0.8` for new agents), voicemail dynamic or custom, time limit, disconnect timeout. TTS caching: full response (waits for the whole LLM reply before speaking), sentence level (speaks sentence by sentence as the reply streams), none; see TTS caching strategy below. Silence, endpointing, interruption, preemptive synthesis, language switching per docs.
+Call initiation: user speaks first, agent natural, or agent with custom message plus initial delay. Call termination: custom closing message ends the call. Call settings: Indian number format, auto reschedule, followup, background noise plus volume, noise cancellation (set `noise_cancellation_strategy: "aicoustics"` explicitly, an unset field shows DTLN in the UI; strength `0.8` for new agents), voicemail dynamic or custom, time limit, disconnect timeout. TTS caching: full response (waits for the whole LLM reply before speaking), sentence level (speaks sentence by sentence as the reply streams), none; see TTS caching strategy below. Silence, endpointing, interruption, preemptive synthesis, language switching per docs.
 
 ### Time limit is a design input, not a default
 
@@ -274,6 +280,9 @@ Call initiation: user speaks first, agent natural, or agent with custom message 
 - `silence_wait` (dashboard "Wait Till User Reply (sec)": seconds before a silence prompt fires) — most agents in the account run 4–8s; long negotiation bots sit at 6–8s
 - `silence_count` (dashboard "Silence Message Count": how many times the agent repeats the silence message before it ends the call; it is not a count of gaps before the first prompt) — 2 is the common floor, 3–5 for patient/browsing flows. Set it explicitly; do not rely on a default
 - `silence_mode` — `custom` (your own `silence_prompts`) vs `dynamic` (platform free-generates an unscripted line) vs `ignore`
+- `silence_strategy: "advanced"` plus `silence_steps[]` gives each silence message its own `wait`, `mode`, `message`, `instructions`, `language`, `allow_interruptions`. Use it for an escalating ladder (re-ask, then name check, then a closing line with interruptions off). Default stays `basic`. Ladder example and validator rules: `REFERENCE-settings-playbook.md`.
+
+**Gender detection timing.** `gender_detection_delay` (default 30 s) plus `gender_detection_min_audio` (default 2 s, min 0.1) of caller speech must pass before a gender exists, so short outbound calls with defaults rarely detect. If sir/ma'am matters, lower the delay to 3-8 s and the audio to 1-1.5 s, consider `gender_detection_strategy: "advanced"`, and keep the prompt gender-neutral until detection fires.
 
 **Transcriber switching after 2nd silence message:** when the caller appears silent and the 2nd silence message fires, the runtime switches from the primary `transcriber` to `secondary_transcriber` (in addition to failing over on provider error). This recovers calls where the primary STT failed to transcribe the caller's audio while they were actually speaking. Always configure `secondary_transcriber` with a different provider and matching language, and keep `silence_count` at 2 or higher so the failover can fire before the call disconnects.
 
@@ -345,6 +354,8 @@ Things the platform does that no setting or prompt line shows you. Each one expl
 - Once the LLM phase starts, IVR nodes cannot be reached via `switch_capability`.
 - `use_ivr_postcall: true` plus `ivr_postcall[]` (`name`, `value`, `type`) sets static post-call values for pure IVR calls. Always set `conversation_status` and `disposition_reason`.
 - Terminal nodes: `hangup_after_message: true`, not empty `options`.
+
+**Wait nodes** (`node_type: "wait"`, `wait_config: {seconds, next_capability}`): silence for N seconds, then an LLM or IVR node. Reachable only from IVR routes, never a start node, never to `end_call` or another wait. Keep them 2-5 s. See `REFERENCE-settings-playbook.md`.
 
 Full reference: `callkaro-skills-official` `skills/callkaro/skill/voice-agents/ivr-nodes.md`.
 

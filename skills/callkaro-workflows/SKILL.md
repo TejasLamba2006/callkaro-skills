@@ -1,6 +1,6 @@
 ---
 name: callkaro-workflows
-description: Build, import, enroll into and debug CallKaro Workflows, the visual automations that walk each contact through calls, waits, WhatsApp, API calls, branches and CRM updates. Use when turning a follow-up plan or sales cadence into a workflow JSON file, choosing step types, writing Conditions, enrolling contacts from the CRM or POST /workflow/assign, or finding why a run took the wrong path.
+description: Build, import, enroll into and debug CallKaro Workflows, the visual automations that walk each contact through calls, waits, WhatsApp, API calls, branches and CRM updates. Use when turning a follow-up plan or sales cadence into a workflow JSON file, choosing step types, writing Conditions, enrolling contacts from the CRM or POST /workflow/assign, or finding why a run took the wrong path, or managing workflow versions, A/B tests and the trigger window.
 ---
 
 # CallKaro Workflows
@@ -76,6 +76,14 @@ Create/Save also checks one Start, a Start to End path, live connections, comple
 ## Placeholders to use when an ID is unknown
 
 `REPLACE_ME_AGENT` for `agentId`, `REPLACE_ME_TEMPLATE` for `templateId`, `""` for `phoneNumberId` (pick the number in the dashboard), `https://REPLACE_ME.example.com/...` for unknown URLs. List every placeholder and every guessed CRM attribute or secret name back to the user. Account-specific things the user must fix after import: voice agent ids, WhatsApp template and sending number (picking the template fills the variable rows), API URLs and the secret names headers refer to, CRM attributes, and that the agent actually extracts any post-call variable a condition reads.
+
+## Versions, A/B tests, trigger window
+
+- **Versions.** Each version is a full canvas, one is live. A contact keeps the version they started on. Editing a version changes the path of everyone running on it, so change a running workflow in a new version: `cku workflows create-version <id> --name ...`, edit with `--version-id <v>` (and `--commit "..."` on `update`), test one number with `cku contacts assign --workflow <id> --workflow-version <v>`, then `cku workflows publish <id> <v>`. Without `--version-id` every command hits the live version.
+- **A/B.** Order: named version, previous run's version, advanced rules or JS `route` on CRM attributes (`metadata.<attr>`), traffic split (whole numbers to 100, at least two versions), live version. `cku workflows ab|ab-rules|ab-split|ab-js|ab-test-js|results`. Every version in the test must have a saved canvas.
+- **Trigger window** (`triggerWindow` on `start`): IST days and hours for **every** step; contacts wait at the step until it opens. No window across midnight. Separate from Send Call's own call window. Use it when WhatsApp or API steps must keep business hours.
+
+Details: `callkaro-voice-agents/REFERENCE-settings-playbook.md`.
 
 ## Cannot do
 

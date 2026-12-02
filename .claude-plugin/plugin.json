@@ -17,6 +17,7 @@
   "name": "callkaro-skills",
   "repository": "https://github.com/TejasLamba2006/callkaro-skills",
   "skills": [
+    "./skills/callkaro-features/",
     "./skills/callkaro-voice-agents/",
     "./skills/callkaro-cli/",
     "./skills/callkaro-chat-agents/",

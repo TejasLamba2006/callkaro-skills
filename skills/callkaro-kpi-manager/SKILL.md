@@ -126,7 +126,7 @@ Always use `cku kpi` rather than raw `PUT /kpi-manager/:agentId` so all 10 top-l
 ```bash
 cku kpi config <agentId> [--json]                       # inspect full 10-field KPI Manager + Report config
 cku kpi report schema                                   # print full element, variable & dimension reference
-cku kpi report get <agentId> [--json]                   # show schedule, recipients, custom vars, elements
+cku kpi report board-get <agentId> [--json]             # show schedule, recipients, custom vars, elements
 cku kpi report set <agentId> --enable --recipients "a@b.com" --min-trigger 08:00 --max-trigger 20:00 --interval 24
 cku kpi report add-var <agentId> --name booked_test_drives \
   --expression "is_connected && post_call.test_drive_booked == 'YES'" --consider-for all,unique
@@ -136,8 +136,8 @@ cku kpi report add-element <agentId> --type bar --title "Calls by Car Model" \
   --x-axis "dim:postcall:car_name" --refs "builtin:connected_calls"
 cku kpi report add-element <agentId> --type table \
   --cells '[["Metric","Value"],["Triggered","${total_calls}"],["Connected","${connected_pct}"],["Booked","${custom:booked_test_drives}"]]'
-cku kpi report preview <agentId> [--interval 168] [--json]   # evaluate live numbers & chart series now
-cku kpi report export <agentId> [--file report.pdf]          # render and download the A4 PDF report
+cku kpi report board-preview <agentId> [--interval 168] [--json]   # evaluate live numbers & chart series now
+cku kpi report board-export <agentId> [--file report.pdf]          # render and download the A4 PDF report
 ```
 
 Data sources, metrics, RCA reports and cards:
@@ -192,7 +192,7 @@ Run Manual RCA view: the RCA analyses exactly the calls matching the filters (ca
 | Metric value always empty | Almost always the reference. API sources need the extra `.data`, Python sources do not, Expression sources need `.count`, `.total` or `.pct`. |
 | Endpoint "partly delivered" | Batch was split and some parts failed. Timeline shows counts and status codes. |
 | "Save the agent first" | Data sources and reports attach to a saved agent. Save, then reopen the tab. |
-| Report preview shows 0 calls | Default preview window is `interval_hours` (24h). Pass `--interval 168` (7 days) on `cku kpi report preview` to test over a wider window. |
+| Report preview shows 0 calls | Default preview window is `interval_hours` (24h). Pass `--interval 168` (7 days) on `cku kpi report board-preview` to test over a wider window. |
 | Report says data insufficient | Too few audited calls that day. Widen the prompt scope or wait for a busier day. |
 | Same cause keeps recurring | Flagged recurring with first-seen date. The card may never have been assigned, or the fix reached only part of the traffic. Check the board. |
 | Config changed, report identical | Changes apply to the next run. Use Run Manual RCA to see the effect now. |

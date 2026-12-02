@@ -66,7 +66,15 @@ Options:
 
 ## `cku kpi`
 
-Subcommands: `agents` `tasks` `create` `move` `set` `comment` `assignees` `assign` `target` `config` `report` `rca` `show` `history` `import` `detach` `rca-reports` `rca-timeline` `rca-pdf` `rca-draft` `add-api-source` `add-python-source` `add-expr-source` `remove-source` `set-metric` `remove-metric`
+Subcommands: `agents` `tasks` `create` `move` `set` `comment` `assignees` `assign` `target` `config` `report` `rca` `show` `board-history` `import` `detach` `rca-reports` `rca-timeline` `rca-pdf` `rca-draft` `add-api-source` `add-python-source` `add-expr-source` `remove-source` `set-metric` `remove-metric` `list` `get` `update` `delete` `history` `rca-preview` `rca-run`
+
+## `cku widgets`
+
+Subcommands: `list` `get` `create` `update` `delete` `logo` `install`
+
+## `cku outbound-strategies`
+
+Subcommands: `list` `get` `create` `update` `delete` `assign`
 
 ## `cku analyzers`
 
@@ -93,9 +101,17 @@ Options:
 
 Subcommands: `list` `set` `remove` `rename`
 
+## `cku kb`
+
+Subcommands: `list` `create` `delete` `attach` `detach` `dashboard-list` `dashboard-delete`
+
+## `cku team`
+
+Subcommands: `permissions` `list` `add` `update` `remove` `roles` `members` `dashboard-roles` `create-role` `add-member` `update-member` `remove-member` `set-webhook`
+
 ## `cku workflows`
 
-Subcommands: `schema` `list` `get` `create` `import` `update` `validate` `export` `duplicate` `delete` `leads` `lead` `run` `journey` `add-node` `set-node` `remove-node` `connect` `disconnect`
+Subcommands: `schema` `list` `get` `create` `import` `update` `validate` `export` `duplicate` `delete` `leads` `lead` `run` `journey` `add-node` `set-node` `remove-node` `connect` `disconnect` `versions` `create-version` `publish` `delete-version` `ab` `ab-split` `ab-rules` `ab-js` `ab-test-js` `results`
 
 ## `cku contacts`
 
@@ -103,11 +119,11 @@ Subcommands: `list` `get` `messages` `create` `update` `delete` `upload` `export
 
 ## `cku agents`
 
-Subcommands: `list` `get` `chat` `versions` `export` `import` `create` `update` `memory` `voice-rotation` `set-inbound` `set-outbound` `set-whatsapp-inbound` `set-whatsapp-outbound` `set-languages` `postcall-info` `clone-version` `publish` `toggle-active` `ab` `ab-advanced` `commits` `commit` `compare` `revert` `save-v2` `delete-version` `duplicate`
+Subcommands: `demo-link` `list` `get` `chat` `versions` `export` `import` `create` `update` `memory` `voice-rotation` `set-inbound` `set-outbound` `set-outbound-strategy` `set-whatsapp-inbound` `set-whatsapp-outbound` `set-languages` `postcall-info` `clone-version` `publish` `toggle-active` `ab` `ab-advanced` `commits` `commit` `compare` `revert` `save-v2` `delete-version` `duplicate`
 
 ## `cku chat-agents`
 
-Subcommands: `compare` `models` `templates` `template` `list` `get` `versions` `create` `update` `create-version` `publish` `delete-version` `import-versions` `import` `commits` `commit` `revert`
+Subcommands: `test-link` `compare` `models` `templates` `template` `list` `get` `versions` `create` `update` `create-version` `publish` `delete-version` `import-versions` `import` `commits` `commit` `revert`
 
 ## `cku skills`
 
@@ -115,7 +131,7 @@ Subcommands: `install` `update` `dir`
 
 ## `cku whatsapp`
 
-Subcommands: `list` `campaigns` `campaign` `campaign-daily` `template-clicks`
+Subcommands: `list` `campaigns` `campaign` `campaign-daily` `template-clicks` `templates` `template-create` `template-edit` `template-delete`
 
 ## `cku numbers`
 
@@ -185,10 +201,6 @@ Subcommands: `export` `send`
 ## `cku finetune`
 
 Subcommands: `list` `buckets` `create-bucket` `jobs` `status` `start` `add-model` `cancel` `delete-record`
-
-## `cku team`
-
-Subcommands: `members` `roles` `create-role` `add-member` `update-member` `remove-member` `set-webhook`
 
 ## `cku compliance`
 
@@ -260,10 +272,6 @@ Subcommands: `list` `add` `update` `remove` `import`
 ## `cku feedback`
 
 Subcommands: `list` `create` `comment` `submit-review` `reopen` `resolve`
-
-## `cku knowledge`
-
-Subcommands: `list` `delete`
 
 ## `cku ai`
 

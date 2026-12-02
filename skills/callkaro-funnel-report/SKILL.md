@@ -7,6 +7,8 @@ description: Build a conversion funnel report for a CallKaro voice-agent program
 
 Turns one agent's calls (plus an optional CRM sheet) into per-stage counts and rates, drop reasons with an LLM audit, breakdowns, a workbook and a PDF. Scripts live in `scripts/`; config fields in `references/config-schema.md`; a working Spinny example in `references/example-spinny-auction.json`.
 
+**Check the Monitor Bots tab first.** It already shows leads, revenue, cost and latency per account, agent and version, a pre-post comparison with version pickers (did a change help?), lead-level columns and a 30-day pulse. Fresh leads are counted by lead id and test calls are excluded; every metric shows its formula. If the question is "did version B beat A" or "what did this change do", that view may answer it without a custom report. Build this report when the stages, drop reasons, CRM join or the PDF are needed.
+
 Run every script with `python -I`. Only stdlib, `openpyxl` and `matplotlib` are needed, plus Chrome for the PDF and `pdftoppm` for the visual check.
 
 ## Stage 0: Discovery and ask first (never decide silently)

@@ -44,6 +44,8 @@ Choosing:
 
 ### Decision model: Switch Nodes Using (`decision_model`)
 
+Dashboard: Transfer & Language, **Switch Nodes Using** tab (Default / Advanced; Advanced shows the model picker Jev or Luna, Min confidence, Max history turns, and lists nodes still missing a description). Node panel fields (description, per-node endpointing, VAD override, per-node LLMs): `callkaro-voice-agents/REFERENCE-dashboard-fields.md`.
+
 Types 2 and 3 only. `null` (default) leaves switching to the primary LLM through its `switch_capability` tool. With `{ "provider", "model", "min_confidence", "max_history_turns" }`, a separate decision model runs after every user turn, before the primary LLM, and chooses “stay” or “switch to X”; the primary LLM does not receive `switch_capability`.
 
 - Allowed provider/model pairs: `typesafe` / `jev-latest` (Jev) or `openai_decisions` / `gpt-6-luna` (Luna).
@@ -128,7 +130,7 @@ Decide turn-taking per stage, not once per agent. Set `endpointing` and per-capa
 
 ## IVR nodes (pathway agents only)
 
-For `systempromptType: 3` agents, use an IVR node (`node_type: "ivr"`, `is_starting: true` on the first one) for deterministic pre-LLM steps: language menus, consent gates, DTMF routing, fixed announcements. No transcript, no LLM, no STT during the IVR phase. Use LLM nodes for anything needing free-form speech. Full field reference: `callkaro-voice-agents`.
+For `systempromptType: 3` agents, use an IVR node (`node_type: "ivr"`, `is_starting: true` on the first one) for deterministic pre-LLM steps: language menus, consent gates, DTMF routing, fixed announcements. No transcript, no LLM, no STT during the IVR phase. Use LLM nodes for anything needing free-form speech. A wait node (`node_type: "wait"`) can sit between an IVR route and the next node to give a pre-call lookup a few seconds to finish. Full field reference: `callkaro-voice-agents`.
 
 ## Precompute everything knowable before the call
 
@@ -161,8 +163,8 @@ Values that must be exact (prices, approvals, closing amounts) are written by fu
 8. Write each capability or node prompt.
 9. Write in-call functions and the `function_calling_snippet`.
 10. Define post-call variables, post-call functions, model strategy, `conversion_reason`.
-11. Configure the rest (`callkaro-voice-agents`).
-12. Review (`callkaro-agent-review-debug`), then QA (`callkaro-qa-framework`).
+11. Configure the rest (`callkaro-voice-agents`; silence, gender, failover, KB, outbound-strategy and A/B settings: `callkaro-voice-agents/REFERENCE-settings-playbook.md`).
+12. Review (`callkaro-agent-review-debug`), then QA (`callkaro-qa-framework`). Test post-call changes with Run Post-Call on real calls (`callkaro-post-call`). Every save carries a commit message saying why.
 
 Write to the platform only as a new agent or a new version (`cku agents create`, or `cku agents clone-version` then `cku agents update --versions <new>`). Never edit a live version in place; do not publish, change routing, phone numbers or A/B rules unless asked.
 

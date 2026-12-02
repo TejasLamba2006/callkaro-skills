@@ -85,6 +85,17 @@ https://widget.callkaro.ai/chat.html?w=YOUR_WIDGET_ID
 - Limits: 5,000 cards per flow, 200 turns per conversation, 12 hours to resume a conversation, 10 concurrent chats per teammate on human handoff, 8 s for an API card.
 - Docs: `/widget/chat/introduction`, `install`, `card-types`, `ai-card`, `chat-routing`, `human-handoff`, `knowledge-base`, `ticket-fallback`, `variables`, `troubleshooting`, and `build-with-claude` for the flow spec.
 
+## Omni widget features
+
+- Voice calls appear in the visitor's chat history; live captions while the bot speaks (can be off). They count as normal calls in Call History and billing.
+- Pre-chat form is always on: name plus phone (validated). Toggles: phone required, message box.
+- Launcher: image, size, colour, animation, border. Visitors can minimise the widget.
+- Widget Activity page and Widget Calls tab; widget chats open from Contacts.
+- Test Chat link for website agents (`cku chat-agents test-link <agentId>`); the bot can see the visitor's CRM details.
+- Console preview code: paste in the browser console on a prospect's site to demo with no install.
+- The chat bot reads PDFs visitors upload. Higher limits for high-traffic sites.
+- CLI: `cku widgets list|get|create|update|install|logo|delete`.
+
 ## HubSpot
 
 Flow: convert HubSpot account to developer, create Private legacy app, add scopes `crm.objects.contacts.read`, `crm.objects.contacts.write`, `crm.schemas.contacts.read`, `crm.schemas.contacts.write`, set webhook URL:

@@ -86,6 +86,10 @@ F2. ...
 - `webhook` sends the standard call payload to one URL; `webhook_headers` carry vault references (`x_secrets.NAME`). Event payloads: `callkaro-webhooks`.
 - Use a post-call function instead when delivery needs branching, transformation, several requests or email (`callkaro-functions`).
 
+## Testing a change without new calls
+
+**Run Post-Call** (dashboard, Prompt Tune page of any call) re-runs analysis on that transcript with the version's current post-call settings, 1 to 10 iterations, and writes nothing. Change the Hangup Reason to test reason-dependent fields. After every variable or prompt change, run 5 iterations on 3 to 5 real calls (converted, not converted, short, callback); a field that differs between iterations needs a closed value list. Before pushing, compare the versions' **Post Call** tab (Compare Versions) or `cku agents compare <id> --a <vA> --b <vB> --field post_call_variables`. No CLI command for the dry run.
+
 ## Debugging wrong values
 
 | Symptom | Likely cause | Fix |

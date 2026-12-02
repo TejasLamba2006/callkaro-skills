@@ -20,7 +20,7 @@ Each layer depends on the one before it.
 3. **Functions.** Right type and scope for each. P0 loads data; other pre-calls replace the placeholders they own and none stays raw. In-call functions few and justified, gates in `function_calling_snippet`. Post-call functions follow the concurrency and logging rules. No function mentioned by the prompt is missing from the active scope.
 4. **Post-call variables and metadata.** Every metadata field the flow needs is used; every output the SOW asks for exists; descriptions self-contained and English; dispositions and `conversion_reason` match the SOW; exact values come from functions.
 5. **Data flow.** Trace one call end to end: metadata in, P0, each pre-call, each placeholder, in-call updates, post-call overrides, cleanup, webhook. Nothing read before it is written; nothing written twice by different owners.
-6. **Configuration against the SOW**: opening, endings and `end_call_msg`, silence, voicemail, time limit, background noise, language settings (`language_switch_min_words` equals the prompt rule), pronunciations, pre-formatting, `punctuations_to_remove` (default token list plus every in-call function name; see `callkaro-voice-agents`).
+6. **Configuration against the SOW**: opening, endings and `end_call_msg`, silence (strategy `basic`/`advanced`; with `advanced`, every spoken `custom` step has a message in each language and a closing last step is also in `end_call_msg`), gender detection timing (`gender_detection_delay` + `gender_detection_min_audio` shorter than a typical call, or detection is pointless), `secondary_model` set from another provider (required for Bedrock, realtime and fine-tuned primaries, which automatic failover skips), KB `per_kb.when_to_use` specific per KB, voicemail, time limit, background noise, language settings (`language_switch_min_words` equals the prompt rule), pronunciations, pre-formatting, `punctuations_to_remove` (default token list plus every in-call function name; see `callkaro-voice-agents`).
 7. **Model-size flag**: an expensive, large model on a very small capability or prompt.
 
 Out of scope for review: LLM, STT and TTS selection (except flag 7) and hardcoded API keys in older functions.
@@ -44,6 +44,11 @@ Output format when not producing the workbook:
 - Placeholders no function replaces, or a function replacing a placeholder that no longer exists.
 - Post-call descriptions referring to prompt-only terms the analysis cannot see.
 - A terminal branch with no closing line.
+- Save-blockers AI-FDE now enforces and the CLI does not: an unreachable pathway stage, a spoken placeholder (`[PLACEHOLDER]`, `[CUSTOMER_NAME]`), a code function with neither code nor API, an invalid function name, two end-call functions. Check these by hand before any push.
+- A wait node reached from an LLM transition, or longer than ~5 s with no message around it.
+- `cku agents update` without a `--commit` message that says why.
+
+Newer settings and how each should be set: `callkaro-voice-agents/REFERENCE-settings-playbook.md`.
 
 ## Debugging: root cause, never a patch
 

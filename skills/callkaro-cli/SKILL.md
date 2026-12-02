@@ -215,6 +215,8 @@ after that.
 
 ## Using the MCP instead
 
+**Since cku 0.11.0 (official 5.7.0):** `kb` (index, attach, detach knowledge bases), `outbound-strategies`, `widgets`, `team` (members, roles, permissions on /cli), `whatsapp templates` and `template-create|edit|delete`, `agents demo-link`, `agents set-outbound-strategy`, `chat-agents test-link`, workflow `versions|create-version|publish|delete-version|results|ab|ab-split|ab-rules|ab-js|ab-test-js` plus `--version-id`, `contacts assign --workflow-version`, `agents ab-advanced --js --test --metadata --mode`, and official KPI Manager commands under `kpi` (`list|get|update|delete|history|rca-preview|rca-run`, `report list|get|save|rename|primary|delete|variables|deliveries|check-expression|preview|export`). Renamed to avoid collisions: `kpi history` to `kpi board-history`; dashboard `kpi report get|preview|export` to `kpi report board-get|board-preview|board-export`; `knowledge list|delete` to `kb dashboard-list|dashboard-delete`; dashboard `team roles` to `team dashboard-roles`. Flags: `cku <group> --help` or `REFERENCE.md`.
+
 CallKaro also ships a remote MCP server. When it is connected, `callkaro-mcp` says which jobs belong to it and which stay here. Short version: the CLI for scripted work, dashboard routes and anything that edits `functions`, `voice_configuration` or other whole-object fields; the MCP for reference search and section-by-section inspection when designing agents. Install it with `node <callkaro-mcp skill>/scripts/setup-mcp.js`.
 
 ## Agents
@@ -742,7 +744,7 @@ official `ck` has no KPI commands at all.
 cku kpi agents                          # scored agents, names, severity counts
 cku kpi tasks --limit 50                # the board
 cku kpi show "<taskId>"                 # one card in full, incl. recommended fix
-cku kpi history --agents <id,id>
+cku kpi board-history --agents <id,id>   # `kpi history` is now the official /cli command
 ```
 
 Ids contain colons — **quote them** or the shell will misread them.
@@ -801,14 +803,14 @@ cku kpi remove-metric <agentId> <name>
 # KPI Manager full config & scheduled KPI Report builder:
 cku kpi config <agentId> [--set @config.json] [--enable-rca|--disable-rca] [--enable-report|--disable-report]
 cku kpi report schema                   # full variable, dimension & element reference
-cku kpi report get <agentId> [--json]
+cku kpi report board-get <agentId> [--json]
 cku kpi report set <agentId> [--enable|--disable] [--recipients "a@b.com"] [--min-trigger 08:00] [--max-trigger 20:00] [--interval 24] [--set @report.json]
 cku kpi report add-var <agentId> --name booked --expression "is_connected && post_call.test_drive_booked == 'YES'" [--consider-for all,unique]
 cku kpi report remove-var <agentId> <name>
 cku kpi report add-element <agentId> --type tiles|bar|line|pie|funnel|table|text [--title "..."] [--refs "builtin:total_calls,..."] [--x-axis "dim:postcall:car_name"] [--content "..."] [--cells '[[...]]']
 cku kpi report remove-element <agentId> <elementId>
-cku kpi report preview <agentId> [--interval 168] [--json]   # evaluate live numbers & chart series now
-cku kpi report export <agentId> [--file report.pdf]          # render and download the A4 PDF report
+cku kpi report board-preview <agentId> [--interval 168] [--json]   # evaluate live numbers & chart series now
+cku kpi report board-export <agentId> [--file report.pdf]          # render and download the A4 PDF report
 ```
 
 **There is no delete.** Do not look for one and do not try to synthesise it. A
@@ -854,8 +856,9 @@ cku feedback submit-review <id> --calls <url1,url2> --version-url <url> --commen
 cku feedback reopen <id> --comment "..."
 cku feedback resolve <id> --comment "..."
 
-cku knowledge list
-cku knowledge delete <id> --yes
+cku kb list                                  # /cli route; `knowledge` is an alias of `kb`
+cku kb dashboard-list                        # dashboard-session list
+cku kb dashboard-delete <id> --yes
 
 cku ai function --prompt "..." [--name n] [--description d] [--type t] [--code @old.py] [--vars a,b] [--chat]
 cku ai postcall --set @body.json

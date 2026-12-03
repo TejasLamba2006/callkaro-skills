@@ -217,6 +217,12 @@ after that.
 
 **Since cku 0.11.0 (official 5.7.0):** `kb` (index, attach, detach knowledge bases), `outbound-strategies`, `widgets`, `team` (members, roles, permissions on /cli), `whatsapp templates` and `template-create|edit|delete`, `agents demo-link`, `agents set-outbound-strategy`, `chat-agents test-link`, workflow `versions|create-version|publish|delete-version|results|ab|ab-split|ab-rules|ab-js|ab-test-js` plus `--version-id`, `contacts assign --workflow-version`, `agents ab-advanced --js --test --metadata --mode`, and official KPI Manager commands under `kpi` (`list|get|update|delete|history|rca-preview|rca-run`, `report list|get|save|rename|primary|delete|variables|deliveries|check-expression|preview|export`). Renamed to avoid collisions: `kpi history` to `kpi board-history`; dashboard `kpi report get|preview|export` to `kpi report board-get|board-preview|board-export`; `knowledge list|delete` to `kb dashboard-list|dashboard-delete`; dashboard `team roles` to `team dashboard-roles`. Flags: `cku <group> --help` or `REFERENCE.md`.
 
+**cku 0.11.1 behaviour to rely on.**
+- **Commit messages.** Every version write carries a commit message: pass `--commit "<why, 10-500 chars>"` on `agents update`, `agents memory|voice-rotation` and `kb attach|detach`. A shorter message is refused before anything is sent, and with no `--commit` a generated one ("Update silence_wait via cku agents update") is used.
+- **Misspelt keys.** `agents create|update` and `chat-agents create|update` print `warning: not agent fields, the backend ignores them: <key> (did you mean ...?)`. Treat that warning as a failed write and fix the key: the backend drops it silently. A chat agent's prompt is `chatAgentSystemPrompt`, not `systemPrompt`.
+- **`kb detach`.** Detaching a KB that is not attached is an error. `kb delete` leaves the KB's settings on versions that used it, and prints the `kb detach` that clears them.
+- **Confirmations.** Without a terminal, a confirmation with no `--yes` fails with exit 1. The official `ck` exits 0 without acting.
+
 CallKaro also ships a remote MCP server. When it is connected, `callkaro-mcp` says which jobs belong to it and which stay here. Short version: the CLI for scripted work, dashboard routes and anything that edits `functions`, `voice_configuration` or other whole-object fields; the MCP for reference search and section-by-section inspection when designing agents. Install it with `node <callkaro-mcp skill>/scripts/setup-mcp.js`.
 
 ## Agents

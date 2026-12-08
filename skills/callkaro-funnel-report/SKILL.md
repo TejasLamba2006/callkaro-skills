@@ -130,4 +130,4 @@ python -I scripts/verify.py --config funnel.json --calls out/calls_annotated.jso
 | `Chrome did not write the PDF` | Chrome path wrong or sandbox issue; pass `--chrome` and keep `--no-sandbox`. |
 
 ## What this skill does not do
-It does not decide the funnel for the user, change agent prompts, dial or re-run calls, or publish reports. For agent fixes use `callkaro-agent-review-debug`. For KPI targets and scheduled reports inside the platform use `callkaro-kpi-manager`.
+It does not decide the funnel for the user, change agent prompts, dial or re-run calls, or publish reports. For agent fixes use `callkaro-agent-review-debug`. For a full RCA with every call read and an issues sheet of call-flow, function and switch problems use `callkaro-ultimate-rca`. For KPI targets and scheduled reports inside the platform use `callkaro-kpi-manager`.

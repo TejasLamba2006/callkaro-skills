@@ -25,7 +25,7 @@ The "Use when" column is guidance, not a measured rule. Fields are agent-version
 | Versions | Same agent, different config per language, city or test | Any change: clone, edit, test, then publish | `cku agents clone-version`, `--versions` | `callkaro-voice-agents` |
 | Commit history | Every save is a commit with a required message (10-500 chars); browse, compare, revert | Record why; diff before push; undo a bad change | `cku agents commits/compare/revert`, `--commit` | `callkaro-voice-agents` |
 | Compare versions | Side-by-side diff incl. Prompt, Config, Functions, Post Call tabs | Before publishing or reviewing someone's edit | `cku agents compare --a --b [--field]` | `callkaro-agent-review-debug` |
-| Platform default config | New agents start from a CallKaro standard per prompt mode and language | Always read a new agent back; never assume defaults | Monitor admin | `callkaro-voice-agents/REFERENCE-settings-playbook.md` |
+| Platform default config | New agents start from a CallKaro standard per prompt mode and language | Always read a new agent back; never assume defaults | Monitor admin; read with `cku defaults --type <t> --language <l>` | `callkaro-voice-agents/REFERENCE-settings-playbook.md` |
 | Secrets | Encrypted account values referenced as `x_secrets.NAME` | Any API key, token, header in functions or webhooks | `cku secrets` | `callkaro-functions` |
 | AI-FDE | Chat assistant that builds, edits, reviews and simulates agents with setup and plan cards | Client team wants a guided build; reading call logs across calls and sims | dashboard | `callkaro-agent-design` |
 
@@ -107,7 +107,7 @@ The "Use when" column is guidance, not a measured rule. Fields are agent-version
 | Scheduled calls | Calls queued for a time | Callbacks at a set time | schedule calls | `callkaro-calls-api` |
 | Call window / pause / clear | Global or per-agent calling hours and queue controls | Compliance hours, stopping a bad campaign | Ongoing Calls, `cku ongoing` | `callkaro-calls-api` |
 | Phone numbers | Buy, assign, verify, spam flags, DND list | Every outbound agent | `cku numbers` | `callkaro-widget-integrations` |
-| Outbound number strategies | Ordered rotation of up to 10 numbers with hours, days, caps | High-volume outbound; spam flags; retries from a new number | `phoneNumberStrategyId` **(agent)**, `cku outbound-strategies` | `callkaro-voice-agents/REFERENCE-settings-playbook.md` |
+| Outbound number strategies | Ordered rotation of up to 10 numbers with hours, days, caps; one **super strategy** per account covers every agent without its own | High-volume outbound; spam flags; retries from a new number | `phoneNumberStrategyId` **(agent)**, `cku outbound-strategies`, `cku outbound-strategies super` | `callkaro-voice-agents/REFERENCE-settings-playbook.md` |
 | Call History export | Excel with metadata columns and credit breakup (IVR, STT, TTS, LLM, call, analysis) | Cost per lead, audits | Call History, Export | `callkaro-calls-api` |
 | Feedback | Flag issues on specific calls | Hand a bad call to the platform team | Feedback pages | `callkaro-agent-review-debug` |
 

@@ -112,7 +112,7 @@ own login was removed from it), there is no login of your own to make. The route
 is the admin console's **"Login as this user"**, which the CLI exposes:
 
 ```bash
-cku admin login                   # sign in to the internal admin console
+cku admin login                   # Google sign-in to the internal admin console (opens a browser)
 cku admin clients                 # the client accounts you are assigned to
 cku admin impersonate <accountId> # mint a real ck_ token for one of them
 cku accounts use <client email>   # act on it
@@ -146,7 +146,7 @@ and the dashboard session:
 | grants | `/cli/*` | `/auth/*`, `/v1/*`, `/v2/agents/` | `/monitor/*` |
 | token | `ck_…` | dashboard JWT | `access_token_monitor` cookie |
 | lifetime | until revoked | 24h | 24h |
-| renews itself? | yes, if the password was stored | yes | yes |
+| renews itself? | yes, if the password was stored | yes | yes, with the stored Google refresh token |
 
 `cku admin` also covers the console's write routes, which the client-facing
 `/cli/*` surface does not have:
@@ -208,6 +208,14 @@ Same shape as the dashboard session, different credential: `cku dashboard login`
 keeps its password for the same reason, and `--no-save-password` opts out of
 both.
 
+`cku admin login` is **Google sign-in** (since cku 0.12.0): the console dropped
+email and password. It opens a page on `localhost`, you pick your Google
+account, and the CLI stores the console cookie plus a Google refresh token, so
+the 24h session renews with no browser. `--no-save-refresh` opts out. It needs
+a terminal and a browser; an agent cannot run it for the user, so ask them to.
+A session saved by the old password login cannot renew: sign in once with
+Google.
+
 A token minted by `cku admin impersonate` has no password of its own, so it
 renews by impersonating again — which needs the admin console session. If that
 one is gone, re-run `cku admin login`; the client account recovers on its own
@@ -216,6 +224,8 @@ after that.
 ## Using the MCP instead
 
 **Since cku 0.11.0 (official 5.7.0):** `kb` (index, attach, detach knowledge bases), `outbound-strategies`, `widgets`, `team` (members, roles, permissions on /cli), `whatsapp templates` and `template-create|edit|delete`, `agents demo-link`, `agents set-outbound-strategy`, `chat-agents test-link`, workflow `versions|create-version|publish|delete-version|results|ab|ab-split|ab-rules|ab-js|ab-test-js` plus `--version-id`, `contacts assign --workflow-version`, `agents ab-advanced --js --test --metadata --mode`, and official KPI Manager commands under `kpi` (`list|get|update|delete|history|rca-preview|rca-run`, `report list|get|save|rename|primary|delete|variables|deliveries|check-expression|preview|export`). Renamed to avoid collisions: `kpi history` to `kpi board-history`; dashboard `kpi report get|preview|export` to `kpi report board-get|board-preview|board-export`; `knowledge list|delete` to `kb dashboard-list|dashboard-delete`; dashboard `team roles` to `team dashboard-roles`. Flags: `cku <group> --help` or `REFERENCE.md`.
+
+**Since cku 0.12.0 (official 5.9.0):** `cku defaults` reads the platform's default config for new voice agents (Monitor > Default Config): no flags lists the type+language combinations that have one, `--type <basic|advanced|multi_prompt|pathways> --language <en|hi|...>` shows its key names, add `--fields a,b` (or `all`) for values. Read it before building an agent from scratch so you only override what differs. `cku outbound-strategies super [strategyId] [--clear] [--yes]` shows, sets or clears the **super strategy**: the one every agent without its own strategy, and every new agent, calls with. `list` marks it `(super)` and `--json` adds `isSuper`; deleting a strategy sends its agents to the super strategy, then their outbound number; the super strategy itself cannot be deleted. Setting a super strategy changes how live agents dial, so confirm with the user first.
 
 **cku 0.11.1 behaviour to rely on.**
 - **Commit messages.** Every version write carries a commit message: pass `--commit "<why, 10-500 chars>"` on `agents update`, `agents memory|voice-rotation` and `kb attach|detach`. A shorter message is refused before anything is sent, and with no `--commit` a generated one ("Update silence_wait via cku agents update") is used.
@@ -1070,7 +1080,7 @@ Common ones:
 | `Not logged in. Run \`cku login\`` | no session for the account in effect |
 | `the stored token was rejected and could not be renewed` | the `ck_` token died and the account kept no password — run `cku login --password` to store one, or `cku login` to sign in again |
 | `Run \`cku dashboard login\`` | dashboard command (`kpi`, `analyzers`, `sim variables`) with no dashboard session — a *separate* sign-in from `cku login`, and it expires after 24h |
-| `Run \`cku admin login\`` | `cku admin` command with no admin console session — a *third* sign-in, and it expires after 24h |
+| `Run \`cku admin login\`` | `cku admin` command with no admin console session, or one that could not renew (old password session, revoked Google grant). A *third* sign-in, Google-only; the user runs it in a terminal with a browser |
 | `--versions is required to update version field(s)` | version-level field without a target |
 | `Invalid value for "postcallmodel"` | that model is valid for `model` but not for post-call — the slots differ, see `cku models` |
 | `contains database-managed field(s)` | round-tripping `get --json` output |

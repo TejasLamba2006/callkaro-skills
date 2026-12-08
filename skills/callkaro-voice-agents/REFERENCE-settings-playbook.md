@@ -149,6 +149,10 @@ lead, `endOfStack`: `loop` (default), `last`, `least`.
   use the default number.
 - One strategy is shared by many agents: an edit hits every agent on it, live ones included.
   Check `cku outbound-strategies list` first and confirm with the user.
+- A **super strategy** (one per account) covers every agent without its own strategy, and every
+  new agent. Order: the agent's own strategy, else the super strategy, else `outboundPhoneNumber`.
+  `cku outbound-strategies super` shows it; setting or clearing it changes live dialling for
+  every uncovered agent, so confirm first.
 - `dailyCap` counts every call from that number across all strategies.
 
 ```bash
@@ -157,6 +161,7 @@ cku outbound-strategies create --name "Day rotation" --numbers <id1>,<id2>,<id3>
   --hours 10:00-19:00 --days mon-sat --daily-cap 150 --end-of-stack loop
 cku agents set-outbound-strategy <agentId> --strategy <strategyId>     # or --clear
 cku outbound-strategies assign <strategyId> --add <agentId>
+cku outbound-strategies super <strategyId>                            # account-wide default; --clear removes it
 ```
 
 Use it for high-volume outbound (spam flags, pick-up rate on retries). **(suggested)** 2-3 numbers per strategy

@@ -74,7 +74,18 @@ Subcommands: `list` `get` `create` `update` `delete` `logo` `install`
 
 ## `cku outbound-strategies`
 
-Subcommands: `list` `get` `create` `update` `delete` `assign`
+Subcommands: `list` `get` `create` `update` `delete` `assign` `super`
+
+## `cku defaults`
+
+```
+Options:
+  --type <t>       agent type: basic | advanced | multi_prompt | pathways
+  --language <l>   language: en hi kn ta te mr gu bn ml
+  --fields <keys>  comma-separated config keys to return (or "all"); without it
+                   only key names are shown
+  --json           raw JSON
+```
 
 ## `cku analyzers`
 

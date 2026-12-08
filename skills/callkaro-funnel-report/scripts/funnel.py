@@ -310,7 +310,7 @@ def main():
         for city, v in m['cities'].items():
             v['dnd'] = sum(1 for x in leads.values() if x['city'] == city and any(test(c, dnd) for c in x['calls']))
     m['lead_rows'] = [{'lead': x['lead'], 'city': x['city'], 'version': x['version'], 'opening_lang': x['opening_lang'],
-                       'n_calls': x['n_calls'], 'n_human': x['n_human'], 'final_stage': x['final_stage'], 'agreed': x['agreed'],
+                       'n_calls': x['n_calls'], 'n_human': x['n_human'], 'final_stage': x['final_stage'], 'reached': x['reached'], 'agreed': x['agreed'],
                        'agreed_attempt': x['agreed_attempt'], 'scenario': x['scenario'], 'quadrant': x['quadrant'], 'arm': x['arm']}
                       for x in sorted(leads.values(), key=lambda z: z['lead'])]
 

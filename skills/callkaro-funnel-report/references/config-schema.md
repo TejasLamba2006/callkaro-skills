@@ -16,7 +16,7 @@ One JSON file per report. Copy `references/example-spinny-auction.json` and repl
 | `crm_join` | `{call_field, crm_key, status_field, deal_value}` for `--crm` joins |
 | `dnd_rule` | Rule for the DND column on City Funnel |
 | `success` | Rule defining a deal (counts on any call) |
-| `stages` | Ordered list of `{key, label, rule}`; first stage `rule: null` means every called lead |
+| `stages` | Ordered list of `{key, label, rule, requires?}`; first stage `rule: null` means every called lead. `requires` names the stage that must be reached first (default: the previous one), for branches such as a deal at our price that skips an escalation stage |
 | `exclude_calls` | Rules; a matching call is dropped before analysis |
 | `checks` | Extra pricing/safety rules reported on the Summary sheet, each `{label, rule}` |
 | `drop_reasons` | `stages_audited`, `reasons_per_stage` (key to description), `sides`, `llm` (`model`, `gateway`, `key_env`), `sample` |

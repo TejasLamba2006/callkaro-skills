@@ -100,7 +100,7 @@ def build(cfg, calls, metrics, issues, out, keep=None):
     ws.append(['Stage', 'Leads', '% of previous', '% of first stage', 'Minutes (total)', 'Minutes per lead',
                'Cost Rs (total)', 'Cost per lead Rs'])
     for k, s in enumerate(stages):
-        g = [x for x in leads if x['lvl'] >= k]
+        g = [x for x in leads if (x['reached'][k] if 'reached' in x else x['lvl'] >= k)]  # reached handles branched stages
         r = k + 2
         ws.append([s, len(g), f'=IF(B{r - 1}=0,"",B{r}/B{r - 1})' if k else '', f'=IF($B$2=0,"",B{r}/$B$2)',
                    round(sum(x['min'] for x in g), 2), f'=IF(B{r}=0,"",E{r}/B{r})',

@@ -20,10 +20,12 @@ Ask with `AskUserQuestion`, one batch. You may propose a default, but wait for t
 2. **Date range** in IST.
 3. **Purpose** of the RCA, for example "more price agreed" or "fewer drops at intro". It goes into the Issues brief and sets what counts as DO FIRST.
 4. **Agent.** Agent ID. Then inspect it (`cku agents get <id>`, its versions, functions, capabilities or nodes, post-call fields, two or three `cku calls get <id> --json`) before step 5.
-5. **Call-flow funnel.** Propose stages from what you saw (function calls, node or capability visits, transcript facts) and get them confirmed with their exact rules.
+5. **Call-flow funnel.** Propose stages from what you saw (function calls, node or capability visits, transcript facts) and get them confirmed with their exact rules. Stages are sequential by default. When a path skips a stage (a deal at our own price never passes "customer figure" or "escalation"), give the later stage `"requires": "<earlier stage key>"` or the deal row reads 0. Check after `funnel.py`: the last stage must equal `deals`.
 6. **Conversion logic.** The success rule and its ground truth (post-call field, function output, capability reached, CRM sheet). Never use the `conversion_status` default field.
 
 Cost is fixed: **1 credit = Rs 1**. A call's `total_credits` is its cost in rupees.
+
+Rule gotcha: `function_outputs[].output` is stored as Python-style text with single quotes (`{'status': 'confirmed', ...}`), so a `function_output_regex` must match `'status': 'confirmed'`, not the JSON form. Print one output before writing rules.
 
 Write the answers to `rca.json`. It is a funnel-report config (copy `references/example-spinny-auction.json` from funnel-report) plus:
 
@@ -48,12 +50,32 @@ python -I $FR/verify.py --config rca.json --calls out/calls_annotated.jsonl --me
 
 ## Step 2: Read every call
 
-Read all human calls, not a sample. Split them into batches:
+Read all human calls, not a sample. Raw call lines are about 20 KB each, mostly metadata, so slim them first and keep only what a reader needs (about 8 KB a call):
 
 ```
-python -I -c "import json,sys;[print(l,end='') for l in open('out/calls_annotated.jsonl') if json.loads(l).get('human')]" > out/human.jsonl
-mkdir -p out/batches && split -l 25 -d -a 3 out/human.jsonl out/batches/b
+mkdir -p out/batches out/findings
+python -I - <<'PY'
+import json
+KEEP = ['id','lead','duration','hangup_reason','disposition_reason','latency','capabilities_switched','transcript','_pass','_success']
+MD = []        # metadata keys the readers need: prices, name, intro line, retry count
+PC = []        # post-call keys worth checking: price agreed, final price, QA flags
+FN = []        # in-call function names whose outputs matter; skip post-call helpers and webhooks
+calls = [json.loads(l) for l in open('out/calls_annotated.jsonl') if json.loads(l).get('human')]
+for i in range(0, len(calls), 9):
+    with open(f'out/batches/s{i // 9:02d}.jsonl', 'w') as f:
+        for c in calls[i:i + 9]:
+            s = {k: c.get(k) for k in KEEP}
+            s['metadata'] = {k: (c.get('metadata') or {}).get(k) for k in MD}
+            s['post_call'] = {k: (c.get('post_call') or {}).get(k) for k in PC}
+            s['function_outputs'] = [{'name': o['name'], 'output': str(o['output'])[:1500]}
+                                     for o in c['function_outputs'] if o['name'] in FN]
+            f.write(json.dumps(s, ensure_ascii=False) + '\n')
+PY
 ```
+
+Fill `MD`, `PC` and `FN` from the agent you inspected in step 0. Aim for 9 calls (about 75 KB) per batch.
+
+Non-human calls are not read by the subagents, but they hold voicemail, operator recordings ("नंबर व्यस्त है", "switched off", "hold पर") and screeners. Scan them by script: `VOICEMAIL_DETECTED` calls where the bot spoke past the first line, agent lines matching `can you hear|सुन पा रहे`, customer lines matching recording phrases, and the intro said twice. Each hit with 3 or more calls becomes an issue in step 4, and the coverage line says it came from a script scan.
 
 Send the batches to parallel subagents, at most 10 at a time, with this brief (fill the brackets):
 
@@ -75,6 +97,18 @@ Nothing to run here. The build puts each lead in a row by the disposition of its
 6. **DO FIRST** when the issue hits the purpose directly and is bot-side, ranked by calls at stake. Start the Issue text with "DO FIRST." and set `do_first: true`.
 7. Change ids: one letter prefix for the agent (T, A, C ...) plus a number, ordered DO FIRST first.
 8. Coverage: for each finding category write one line in `coverage`, either the issue ids that cover it or "none found in N calls".
+
+**Hand the evidence to subagents.** An exported version runs to hundreds of KB (prompts, node prompts, function code), and every issue needs logs. Doing this in the main conversation floods it. Instead:
+
+1. Export the version once (`cku agents export <agentId> --versions <versionId> --file src/version.json`). Split it into `src/base.txt`, `src/node_<name>.txt` and `src/fn/<function>__<node>.txt`. Check whether copies of a shared function differ across nodes (hash them); if they are identical, one fix covers all of them.
+2. Group the clusters by theme into at most 3 groups (for example: silence, cut-offs and opening / negotiation and function logic / speech, language and data). Write `out/issues_<group>.json`.
+3. Launch one subagent per group. Give it the version facts, file paths, the read-only `cku calls logs` command to run from the agent folder, and the issue-object schema above, plus `rank` and `evidence_notes`. Ask it to split a cluster when root causes differ, to say whether the model sent a wrong argument or the code took a wrong branch on a correct one, and to argue against its top cause.
+4. Expect 30 minutes to 2 hours per group; the function-logic group is the slowest. Keep going on other work meanwhile.
+
+**Rank in one place, not per subagent.** Subagents rank on their own scales. After merging:
+- `do_first` = bot or platform side, the customer feels it, and it serves the stated purpose. For example, under "smoother user experience" a wrong post-call flag is not DO FIRST, because no customer hears it.
+- Sort DO FIRST rows first, then by calls at stake (out of the same base, for example "n of 45 human calls"). Number the change ids after sorting.
+- Validate before the build: every sample ID exists in `calls_annotated.jsonl` and is 24 characters, there are no em dashes, and there are no phone numbers.
 
 Write `out/issues.json` (schema in the script docstring). Before the build, argue against the top three issues: what else would produce the same transcript, and is it ruled out?
 
@@ -124,3 +158,8 @@ No agent edits, no test calls, no publishing. Fixes are proposals for Tejas to a
 | Same issue found under several names | Subagent symptoms were not normalised; merge in step 4 before counting. |
 | Manual columns lost on rebuild | `--keep-manual` missing, or Change ids renumbered. |
 | Script line in the sheet does not match the bot | Quoted from an old pull; re-pull the version (dashboard edits win). |
+| Deal stage 0 though `deals` > 0 | Sequential stages; deals at our price skip a stage. Add `requires` (step 0, item 5). |
+| Stage rule on a function output matches nothing | Outputs are Python-style text with single quotes; match `'status': 'x'`. |
+| Pull returns calls outside the window | The `cku` date filter is coarse; `funnel.py` trims to the IST window. Compare `calls` in `metrics.json`, not the pull log. |
+| Voicemail and recording issues missing | Step 2 reads human calls only; run the non-human scan. |
+| Main conversation runs out of room during step 4 | Evidence was gathered inline; hand it to subagents per theme. |

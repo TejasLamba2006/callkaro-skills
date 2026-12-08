@@ -25,7 +25,7 @@ The "Use when" column is guidance, not a measured rule. Fields are agent-version
 | Versions | Same agent, different config per language, city or test | Any change: clone, edit, test, then publish | `cku agents clone-version`, `--versions` | `callkaro-voice-agents` |
 | Commit history | Every save is a commit with a required message (10-500 chars); browse, compare, revert | Record why; diff before push; undo a bad change | `cku agents commits/compare/revert`, `--commit` | `callkaro-voice-agents` |
 | Compare versions | Side-by-side diff incl. Prompt, Config, Functions, Post Call tabs | Before publishing or reviewing someone's edit | `cku agents compare --a --b [--field]` | `callkaro-agent-review-debug` |
-| Platform default config | New agents start from a CallKaro standard per prompt mode and language | Always read a new agent back; never assume defaults | Monitor admin; read with `cku defaults --type <t> --language <l>` | `callkaro-voice-agents/REFERENCE-settings-playbook.md` |
+| Platform default config | New agents start from a CallKaro standard per prompt mode and language; CLI and MCP builds follow it | Read it before building, override only what differs; always read a new agent back | Monitor admin; `cku defaults --type <t> --language <l>`, MCP `get_agent_defaults` | `callkaro-voice-agents/REFERENCE-settings-playbook.md` |
 | Secrets | Encrypted account values referenced as `x_secrets.NAME` | Any API key, token, header in functions or webhooks | `cku secrets` | `callkaro-functions` |
 | AI-FDE | Chat assistant that builds, edits, reviews and simulates agents with setup and plan cards | Client team wants a guided build; reading call logs across calls and sims | dashboard | `callkaro-agent-design` |
 
@@ -65,7 +65,7 @@ The "Use when" column is guidance, not a measured rule. Fields are agent-version
 | DTMF collection | Caller types digits on keypad | OTP, PIN, pincode | `dtmf_collection_enabled` + `collect_digits_via_dtmf` | `callkaro-voice-agents` |
 | Noise | Background ambience; caller noise cancellation | Ambience on, cancellation on (strength 0.8) | `bgNoise*`, `noise_cancellation*` | `callkaro-voice-agents` |
 | Time limit, disconnect timeout | Hard caps | Size from script length | `time_limit`, `hold_disconnect_timeout` | `callkaro-voice-agents` |
-| IVR nodes | TTS + DTMF menu before the LLM (pathway) | Language menu, consent gate, routing | `node_type: "ivr"` | `callkaro-voice-agents` |
+| IVR nodes | TTS + DTMF menu before the LLM (pathway); keys 0-9, `*` and `#` | Language menu, consent gate, routing | `node_type: "ivr"` | `callkaro-voice-agents` |
 | End Call nodes | Hang up at once, nothing spoken (pathway) | Terminal target for IVR routes | `node_type: "end_call"` | `callkaro-voice-agents` |
 | Wait nodes | Timed silence after an IVR route (pathway) | Let a lookup finish before the LLM node; space announcements | `node_type: "wait"`, `wait_config` | `callkaro-voice-agents/REFERENCE-settings-playbook.md` |
 | Knowledge bases | Documents searched mid-call, with per-KB when-to-use, top-k, similarity | Reference material too big for the prompt | `knowledges`, `knowledge_base_config.per_kb`, `cku kb` | `callkaro-voice-agents/REFERENCE-settings-playbook.md` |
@@ -102,7 +102,7 @@ The "Use when" column is guidance, not a measured rule. Fields are agent-version
 | Feature | What it is | Use when | Where | Skill |
 |---|---|---|---|---|
 | Outbound call API | One call with metadata, schedule, retries | Event-driven calls from your system | `POST` outbound call | `callkaro-calls-api` |
-| Campaigns | Group calls under a `batch_id`; up to 5,000 calls per request | Bulk calling over API | campaign API | `callkaro-calls-api` |
+| Campaigns | Group calls under a `batch_id`; a `data` array places up to 5,000 calls in one request (bulk route) | Bulk calling over API | campaign API | `callkaro-calls-api` |
 | Batch calls | CSV upload with trials and next-trial retries | Ops-run bulk lists | `cku batches` | `callkaro-calls-api` |
 | Scheduled calls | Calls queued for a time | Callbacks at a set time | schedule calls | `callkaro-calls-api` |
 | Call window / pause / clear | Global or per-agent calling hours and queue controls | Compliance hours, stopping a bad campaign | Ongoing Calls, `cku ongoing` | `callkaro-calls-api` |
@@ -130,7 +130,7 @@ The "Use when" column is guidance, not a measured rule. Fields are agent-version
 |---|---|---|---|---|
 | Chat agents | WhatsApp/Instagram agents: system prompt or flow (Advanced) | Text channels | `cku chat-agents` | `callkaro-chat-agents` |
 | Chat Center Workflow | No-LLM code/condition steps in front of a chat agent | Spam, limits, button routing | chat workflow | `callkaro-chat-agents` |
-| Omni widget | One site widget for chat, voice calls, call-back | Website lead capture | `cku widgets` | `callkaro-widget-integrations` |
+| Omni widget | One site widget for chat, voice calls, call-back; widgets export and import (dashboard, Dec 2026; no CLI or docs yet) | Website lead capture; copy a widget between accounts | `cku widgets` | `callkaro-widget-integrations` |
 | Omni options | Pre-chat form (name, phone), launcher styling, minimise, live captions, PDF reading, console preview, Widget Activity | Configure per site | widget editor | `callkaro-widget-integrations` |
 | Voice widget / chat widget | Older single-purpose widgets | Existing installs | widget pages | `callkaro-widget-integrations` |
 
@@ -140,6 +140,7 @@ The "Use when" column is guidance, not a measured rule. Fields are agent-version
 |---|---|---|---|---|
 | AI Auditor | Automatic call review against a strategy | Ongoing quality checks | `cku audit`, audit reports | `callkaro-ai-auditor` |
 | KPI Manager | Business metrics linked to agents, daily RCA, scheduled reports | Finding why a number moved | `cku kpi` | `callkaro-kpi-manager` |
+| Call monitoring filters | Filter calls by recording URL (Dec 2026, no docs page yet) besides the usual fields | Find the call behind a shared recording link | Call monitoring dashboard | `callkaro-calls-api` |
 | Monitor Bots tab | Leads, revenue, cost, latency by account/agent/version; pre-post comparison | Judging whether a version change helped | Monitor, Bots tab | `callkaro-funnel-report` |
 | Analytics | Call and conversion analytics | Funnel reporting | `cku analytics` | `callkaro-funnel-report` |
 | Team and roles | Members, roles, permissions | Access control | `cku team` | `callkaro-cli` |

@@ -33,6 +33,11 @@ Default: **use whichever is already connected, and prefer the CLI for anything t
 | A/B routing | either | MCP sets `abTestEnabled`, `abTestVersions`, `advancedAbTestRules` through `update_agent`. Same whole-object caution as below |
 | Secrets | CLI to write; MCP can list, rename, remove | MCP `set_secret` only points the user to the dashboard and takes no value, on purpose |
 | Billing credits | MCP | `get_account_credit_status`, if the account has billing access |
+| Knowledge bases | either | MCP `list_knowledge_bases`, `delete_knowledge_base`, attach through `update_agent` `knowledges`. Uploading a file is CLI (`cku kb create`) or dashboard: MCP `create_knowledge_base` only points there |
+| Demo link for an agent | either | MCP `get_agent_demo_link` / `cku agents demo-link`. Anyone with the link can call, billed to the account: share with care |
+| WhatsApp templates | either | MCP `create_whatsapp_template` / `edit_whatsapp_template` (run with `dryRun` first; a save goes to Meta review) / `delete_whatsapp_template`; CLI `cku whatsapp template-create\|edit\|delete`. Media headers need the CLI (`--header-file`) |
+| Commit history | either | MCP `list_agent_commits`, `get_agent_commit`, `revert_agent_commit` (chat: `*_chat_agent_commit*`); CLI `cku agents commits\|commit\|compare\|revert`. Every save is a commit; write a real message |
+| Platform defaults for a new agent | either | MCP `get_agent_defaults` / `cku defaults`. Ask for key names first, then only the fields you need |
 | Working from Claude web or desktop with no terminal | MCP | nothing to install |
 
 If a task lands in the "CLI only" rows and no terminal is available, say so. Do not improvise through raw REST.
@@ -51,7 +56,7 @@ If a task lands in the "CLI only" rows and no terminal is available, say so. Do 
 
 ## Common flows
 
-**New agent.** `search_reference_versions` (never for translation) → `inspect_agent_version` on the best matches → `get_agent_script_reference` and whichever other reference covers the fields → draft → `create_agent` → `create_test_case` + `create_simulation_run` → report. Publish only on request. House method for the design itself: `callkaro-agent-design`.
+**New agent.** `get_agent_defaults` for the type and language (start from it, override only what differs) → `search_reference_versions` (never for translation) → `inspect_agent_version` on the best matches → `get_agent_script_reference` and whichever other reference covers the fields → draft → `create_agent` → `create_test_case` + `create_simulation_run` → report. Publish only on request. House method for the design itself: `callkaro-agent-design`.
 
 **Translate a version.** `get_agent_translation_reference` → `inspect_agent_version` on the source, complete → `clone_agent_version` with the target language, voice and transcriber (`list_voice_providers`, `get_voice_provider_metadata`, `list_transcribers`) → `update_agent` the clone's spoken text only. Never `search_reference_versions` here.
 

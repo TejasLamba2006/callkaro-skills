@@ -349,7 +349,7 @@ Things the platform does that no setting or prompt line shows you. Each one expl
 
 `node_type: "ivr"` nodes run before the LLM starts: TTS plus DTMF, no STT, no LLM. Pathway agents only (`systempromptType: 3`). Exactly one `is_starting: true` node, the first IVR node.
 
-- `ivr_config`: `message` (supports `{{var}}`), `timeout_secs` (default 8), `max_retries` (default 2, must be at least 1), `skip_input`, `hangup_after_message`, `no_input_next`, `invalid_key_next`, `options: [{key: "0-9"|"*"|"#", next_capability}]`.
+- `ivr_config`: `message` (supports `{{var}}`), `timeout_secs` (default 8), `max_retries` (default 2, must be at least 1), `skip_input`, `hangup_after_message`, `no_input_next`, `invalid_key_next`, `options: [{key: "0-9"|"*"|"#", next_capability}]`. `*` and `#` are live since Dec 2026 (docs still say 0-9).
 - `conditions` (metadata-only, expression type, first match wins) route before DTMF. `extract_variables` are not available here.
 - Once the LLM phase starts, IVR nodes cannot be reached via `switch_capability`.
 - `use_ivr_postcall: true` plus `ivr_postcall[]` (`name`, `value`, `type`) sets static post-call values for pure IVR calls. Always set `conversation_status` and `disposition_reason`.

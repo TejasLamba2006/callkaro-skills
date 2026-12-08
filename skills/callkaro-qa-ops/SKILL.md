@@ -9,6 +9,8 @@ description: Operate and debug CallKaro day to day. Use when monitoring calls, a
 
 Chat assistant for voice agents: build, improve, or review without edits. Sidebar AI FDE, or the mascot inside Agent Builder (already knows the open agent). Modes: Ask (read-only advice), Auto (starts work at once and saves a new version), Plan (proposes, waits for approval). Plan is the default when opened from the dashboard, and test cases need approval even in Auto. Ask with purpose, language, audience, actions. Attach docs or sheets as needed. Example: "Create a Hindi appointment agent for a dental clinic that checks slots, books, confirms date and time."
 
+Build from a BRD: attach it (PDF, Word, text, Markdown); AI FDE reads tables, flow diagrams and Hindi PDFs, shows a plan card, and builds after approval. Check the plan against the document; a diagram it could not read is reported, not guessed (https://docs.callkaro.ai/ai-fde/build-and-manage-agents.md). From the BRD, the `callkaro` skill pack generates the SOW, call-flow diagrams and business test cases.
+
 Structured QA and root-cause method: `callkaro-qa-framework`, `callkaro-agent-review-debug`.
 
 ## Audit loop

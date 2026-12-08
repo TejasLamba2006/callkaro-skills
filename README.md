@@ -109,7 +109,7 @@ Pick the skill that matches your task. Each SKILL.md has the endpoints, payloads
 
 ## Sources
 
-All content comes from https://docs.callkaro.ai (214 pages, last checked 2 Dec 2026; every page is also served as markdown at `<url>.md`, with an index at `/llms.txt`) plus a live pass over the dashboard. If docs and dashboard disagree, trust the dashboard and file it as a bug.
+All content comes from https://docs.callkaro.ai (213 pages, last checked 8 Dec 2026; every page is also served as markdown at `<url>.md`, with an index at `/llms.txt`) plus a live pass over the dashboard. If docs and dashboard disagree, trust the dashboard and file it as a bug.
 
 ### Credits for `callkaro-conversational-voice`
 

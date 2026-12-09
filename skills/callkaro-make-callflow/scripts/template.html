@@ -83,6 +83,9 @@ section{scroll-margin-top:120px}
 /* flow canvas */
 .wrap{overflow:auto;padding:24px;background:radial-gradient(circle,var(--dot) 1.2px,transparent 1.2px) 0 0/24px 24px}
 .fit{position:relative;margin:0 auto}
+.wrap{cursor:grab}.wrap.drag{cursor:grabbing;user-select:none}
+.zbar{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;gap:6px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgb(0 0 0/.14)}.zbar[hidden]{display:none}
+.zoom{display:flex}.zoom .btn{border-radius:0;min-width:34px}.zoom .btn:first-child{border-radius:8px 0 0 8px}.zoom .btn:last-child{border-radius:0 8px 8px 0}.zoom .btn+.btn{margin-left:-1px}.zoom .zv{font:600 12px var(--mono);min-width:58px}
 .canvas{position:relative;transform-origin:0 0}
 .canvas svg{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .canvas svg>path{fill:none;stroke:var(--edge);stroke-width:2.2;stroke-linejoin:round}
@@ -157,7 +160,7 @@ details[open] .pv.d{display:none}
 .go span{display:block;font-size:12px;font-weight:600;color:var(--plum)}
 .go p{font-size:12.5px;color:var(--ink2)}
 @media (max-width:768px){.pills{display:none}.search input{width:160px}}
-@media print{:root{color-scheme:light!important}.top,.panel,.tools,.legend{display:none!important}.wrap{overflow:visible;background:none;padding:0}.node,.card{break-inside:avoid}}
+@media print{:root{color-scheme:light!important}.zbar,.top,.panel,.tools,.legend{display:none!important}.wrap{overflow:visible;background:none;padding:0}.node,.card{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -179,7 +182,7 @@ details[open] .pv.d{display:none}
   <div class="legend" id="legend"></div>
   <section id="sec-flow">
     <div class="sh"><h2>Call flow</h2><p id="flowNote"></p>
-      <div class="tools"><button class="btn" id="fitb" type="button" aria-pressed="false">Fit to screen</button><button class="btn" data-open="flow" type="button">Expand</button><button class="btn" data-close="flow" type="button">Collapse</button></div></div>
+      <div class="tools"><button class="btn" data-open="flow" type="button">Expand</button><button class="btn" data-close="flow" type="button">Collapse</button></div></div>
   </section>
 </main>
 <div class="wrap" id="wrap"><div class="fit" id="fit"><div class="canvas" id="canvas">
@@ -189,6 +192,7 @@ details[open] .pv.d{display:none}
     <marker id="mh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
   </defs></svg>
 </div></div></div>
+<div class="zbar" id="zbar" hidden><div class="zoom" role="group" aria-label="Zoom"><button class="btn" id="zout" type="button" aria-label="Zoom out" title="Zoom out (−)">−</button><button class="btn zv" id="zval" type="button" aria-label="Reset zoom to 100%" title="Reset to 100% (0)">100%</button><button class="btn" id="zin" type="button" aria-label="Zoom in" title="Zoom in (+)">+</button></div><button class="btn" id="fitb" type="button" aria-pressed="false">Fit to screen</button></div>
 <main class="wide" id="sections"></main>
 <aside class="panel" id="panel" aria-label="Node details" inert>
   <button class="pc" id="pclose" type="button" aria-label="Close">×</button>
@@ -322,6 +326,16 @@ for(const e of EDGES){
 }
 const outN=n=>EDGES.filter(e=>e.s===n).length;
 
+// zoom: K is the live scale; fit recomputes it so the whole flow sits in one screen below the header
+let CW=0,CH=0,K=1,fitOn=false;
+const fitK=()=>Math.min(1,($('wrap').clientWidth-48)/CW,(innerHeight-$('top').offsetHeight-60)/CH);
+function scale(){if(fitOn)K=fitK();canvas.style.transform=K===1?'':'scale('+K+')';$('fit').style.width=CW*K+'px';$('fit').style.height=CH*K+'px';$('zval').textContent=Math.round(K*100)+'%';}
+// zoom keeping the canvas point under (cx,cy) still; no point given: the middle of the screen
+function zoomTo(k,cx=innerWidth/2,cy=innerHeight/2){
+  const r=canvas.getBoundingClientRect(), px=(cx-r.left)/K, py=(cy-r.top)/K;
+  fitOn=false; setFitBtn(); K=Math.min(2,Math.max(.2,k)); scale();
+  const r2=canvas.getBoundingClientRect(); $('wrap').scrollLeft+=r2.left+px*K-cx; scrollBy(0,r2.top+py*K-cy);
+}
 function layout(){
   for(const n of NODES) n.h=EL[n.id].offsetHeight;
   const rowH=[], top=[], bot=[];
@@ -334,9 +348,7 @@ function layout(){
   if(glabel) glabel.style.top=(top[gStart]-36)+'px';
   const w=padL+(maxC-minC)*COLW+W+padR, h=bot[maxR]+40;
   canvas.style.width=w+'px'; canvas.style.height=h+'px';
-  // fit: whole flow in one screen below the sticky header (width and height), never enlarged
-  const k=fitOn?Math.min(1,($('wrap').clientWidth-48)/w,(innerHeight-$('top').offsetHeight-60)/h):1;
-  canvas.style.transform=k<1?'scale('+k+')':''; $('fit').style.width=w*k+'px'; $('fit').style.height=h*k+'px';
+  CW=w; CH=h; scale();
   const boxes=[];
   for(const e of EDGES){
     const sB=e.s.y+e.s.h, tT=e.t.y, p=e.k==='under'?[[e.sx,sB],[e.sx,e.y1],[e.tx,e.y1],[e.tx,e.t.y+e.t.h]]
@@ -362,10 +374,28 @@ function mid(p){
 }
 let raf=0; const ro=new ResizeObserver(()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;layout();});});
 NODES.forEach(n=>ro.observe(EL[n.id])); ro.observe($('wrap'));
-// fit to screen: scales the whole flow to the page width; cards stay clickable
-let fitOn=false;
-$('fitb').addEventListener('click',()=>{fitOn=!fitOn;$('fitb').setAttribute('aria-pressed',String(fitOn));$('fitb').textContent=fitOn?'Actual size':'Fit to screen';layout();$('sec-flow').scrollIntoView();});
-addEventListener('resize',()=>{if(fitOn)layout();});
+function setFitBtn(){$('fitb').setAttribute('aria-pressed',String(fitOn));$('fitb').textContent=fitOn?'Actual size':'Fit to screen';}
+$('fitb').addEventListener('click',()=>{fitOn=!fitOn;if(!fitOn)K=1;setFitBtn();scale();$('sec-flow').scrollIntoView();});
+$('zin').addEventListener('click',()=>zoomTo(K*1.2)); $('zout').addEventListener('click',()=>zoomTo(K/1.2)); $('zval').addEventListener('click',()=>zoomTo(1));
+addEventListener('resize',()=>{if(fitOn)scale();});
+// zoom bar floats bottom-right only while the flow is on screen
+new IntersectionObserver(([e])=>$('zbar').hidden=!e.isIntersecting).observe($('wrap'));
+// ctrl/cmd + wheel zooms around the pointer (a trackpad pinch arrives as ctrl + wheel too)
+$('wrap').addEventListener('wheel',ev=>{if(!ev.ctrlKey&&!ev.metaKey)return;ev.preventDefault();zoomTo(K*Math.exp(-ev.deltaY*.0015),ev.clientX,ev.clientY);},{passive:false});
+// + / - / 0 on the keyboard, unless typing; ctrl + and ctrl - stay the browser's own zoom
+addEventListener('keydown',ev=>{
+  if(ev.ctrlKey||ev.metaKey||ev.altKey||/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;
+  if(ev.key==='+'||ev.key==='=')zoomTo(K*1.2);else if(ev.key==='-'||ev.key==='_')zoomTo(K/1.2);else if(ev.key==='0')zoomTo(1);else return;
+  ev.preventDefault();});
+// drag with the mouse to pan; touch keeps its native scroll. A drag never counts as a click.
+let drag=null,dragged=false;
+$('wrap').addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse'||ev.button!==0||ev.target.closest('button,a,input'))return;drag={x:ev.clientX,y:ev.clientY};dragged=false;});
+addEventListener('pointermove',ev=>{
+  if(!drag)return; const dx=ev.clientX-drag.x, dy=ev.clientY-drag.y;
+  if(!dragged){if(Math.hypot(dx,dy)<5)return;dragged=true;$('wrap').classList.add('drag');getSelection()?.removeAllRanges();}
+  $('wrap').scrollLeft-=dx; scrollBy(0,-dy); drag.x=ev.clientX; drag.y=ev.clientY;});
+addEventListener('pointerup',()=>{drag=null;$('wrap').classList.remove('drag');});
+$('wrap').addEventListener('click',ev=>{if(dragged){dragged=false;ev.stopPropagation();ev.preventDefault();}},true);
 
 /* ---------- selection and side panel ---------- */
 let act=null;
@@ -449,10 +479,11 @@ $('nav').innerHTML=[['flow','Call flow',flow.length],...SECS.map(s=>[s.id,s.titl
   +(D.notes?.length?'<a href="#sec-notes">Notes<b>'+D.notes.length+'</b></a>':'')+'<span class="sp"></span><button class="btn pri" data-open="*" type="button">Expand all</button><button class="btn" data-close="*" type="button">Collapse all</button>';
 const used=new Set(NODES.map(n=>n.type));
 $('legend').innerHTML=Object.entries(TYPES).filter(([k])=>used.has(k)).map(([k,[,l]])=>'<span><i class="sw" style="background:var(--'+k+')"></i>'+esc(l)+'</span>').join('')
-  +'<span><i class="ln"></i>next step</span><span><i class="ln back"></i>loop back</span><span>Click a card header to expand it, the card body to trace its next steps.</span>';
+  +'<span><i class="ln"></i>next step</span><span><i class="ln back"></i>loop back</span><span>Click a card header to expand it, the card body to trace its next steps. Drag to move around; Ctrl + scroll or + / − to zoom.</span>';
 const links=[...$('nav').querySelectorAll('a')];
-const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.hash==='#'+e.target.id));},{rootMargin:'-130px 0px -65% 0px'});
-document.querySelectorAll('section').forEach(s=>io.observe(s));
+// the flow canvas sits outside its section, so it is watched too and counts as the flow
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const id=e.target.id==='wrap'?'sec-flow':e.target.id;links.forEach(a=>a.classList.toggle('on',a.hash==='#'+id));}},{rootMargin:'-130px 0px -65% 0px'});
+document.querySelectorAll('section').forEach(s=>io.observe(s)); io.observe($('wrap'));
 
 /* ---------- search over nodes and cards ---------- */
 const IDX=[...NODES.map(n=>({id:n.id,title:n.label,text:[n.id,n.label,n.script,n.summary,n.note,n.todo,n.decision?.text,...(n.steps||[])].join(' ')})),

@@ -22,7 +22,7 @@
 --var-bg:light-dark(#fdeef2,#3a1c27);--var-line:light-dark(#f9c3cf,#6a2d41);--var:light-dark(#a3193f,#ffb3c4);
 --el-line:light-dark(#dcc8da,#4a3a4a);--el:light-dark(#6d4a6b,#e2c6df);
 --elb-bg:light-dark(#fff0f3,#2c1820);--elb-line:light-dark(#f9b8c6,#6a2d41);--elb:light-dark(#c2365c,#ff9db3);
---elh-bg:light-dark(#835e81,#b892b6);--elh:light-dark(#fff,#120e14);--ring:rgb(131 94 129/.3);--on-plum:light-dark(#fff,#1a1019);
+--elh-bg:light-dark(#835e81,#b892b6);--elh:light-dark(#fff,#120e14);--ring:rgb(131 94 129/.3);--path:light-dark(#e0335a,#ff7b98);--path-ring:rgb(247 100 130/.28);--on-plum:light-dark(#fff,#1a1019);
 --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI","Nirmala UI","Noto Sans Devanagari","Noto Sans",Roboto,sans-serif;
 --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -84,18 +84,34 @@ section{scroll-margin-top:120px}
 .wrap{overflow:auto;padding:24px;background:radial-gradient(circle,var(--dot) 1.2px,transparent 1.2px) 0 0/24px 24px}
 .fit{position:relative;margin:0 auto}
 .wrap{cursor:grab}.wrap.drag{cursor:grabbing;user-select:none}
+.tbar{position:fixed;left:20px;bottom:20px;z-index:200;max-width:calc(100vw - 440px);display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--path);border-radius:12px;box-shadow:0 6px 20px rgb(0 0 0/.14)}.tbar[hidden]{display:none}
+.crumbs{display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;font-size:12px;padding-bottom:2px}
+.crumbs b{font:700 11px var(--mono);color:var(--ink3);margin-right:4px;flex-shrink:0}
+.crumbs button{flex-shrink:0;max-width:190px;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--line);background:var(--soft2);border-radius:999px;padding:2px 10px}
+.crumbs button:hover{border-color:var(--path)}
+.crumbs button.cur{background:var(--path);border-color:var(--path);color:#fff}
+.crumbs i{font-style:normal;color:var(--ink4);flex-shrink:0}
+.tb-act{display:flex;gap:6px;flex-wrap:wrap}.tb-act .btn:disabled{opacity:.45;cursor:default}
+/* with the panel open on a wide screen, the flow and the floating bars make room for it */
+@media (min-width:1200px){body.pop .wrap{margin-right:min(520px,100vw)}body.pop .zbar{right:540px}body.pop .tbar{max-width:calc(100vw - 1000px)}}
+@media (max-width:900px){.tbar{max-width:calc(100vw - 40px);bottom:76px}}
 .zbar{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;gap:6px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgb(0 0 0/.14)}.zbar[hidden]{display:none}
 .zoom{display:flex}.zoom .btn{border-radius:0;min-width:34px}.zoom .btn:first-child{border-radius:8px 0 0 8px}.zoom .btn:last-child{border-radius:0 8px 8px 0}.zoom .btn+.btn{margin-left:-1px}.zoom .zv{font:600 12px var(--mono);min-width:58px}
 .canvas{position:relative;transform-origin:0 0}
 .canvas svg{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .canvas svg>path{fill:none;stroke:var(--edge);stroke-width:2.2;stroke-linejoin:round}
 .canvas svg>path.back{stroke:var(--edgeb);stroke-dasharray:7 5}
-.canvas svg>path.hl{stroke:var(--accent);stroke-width:3.2}
+.canvas svg>path.hl{stroke:var(--path);stroke-width:3.6}
 .el{position:absolute;z-index:4;transform:translate(-50%,-50%);pointer-events:none;background:var(--card);border:1.4px solid var(--el-line);font:600 10px var(--mono);color:var(--el);padding:2px 8px;border-radius:11px;white-space:nowrap}
 .el.back{border-color:var(--elb-line);color:var(--elb);background:var(--elb-bg)}
-.el.hl{border-color:var(--accent);background:var(--elh-bg);color:var(--elh)}
-.sel svg>path:not(.hl),.sel .el:not(.hl){opacity:.3}
-.sel .node:not(.on):not(.rel){opacity:.5}
+.el.hl{border-color:var(--path);background:var(--path);color:#fff;z-index:6}
+.sel svg>path:not(.hl):not(.nx),.sel .el:not(.hl):not(.nx){opacity:.25}
+.sel .node:not(.on):not(.rel):not(.trail){opacity:.45}
+.canvas svg>path.nx{stroke:var(--path);stroke-width:2.4;stroke-dasharray:2 5;stroke-linecap:round}
+.el.nx{border-color:var(--path);color:var(--path);background:var(--card)}
+.node.trail{border-color:var(--path);z-index:25}
+.trail .ni[data-step]{background:#fff;color:var(--path);font-size:0}
+.trail .ni[data-step]::after{content:attr(data-step);font:700 11px var(--mono)}
 .glabel{position:absolute;left:0;right:0;display:flex;align-items:center;gap:12px;font-size:12px;font-weight:600;color:var(--ink3)}
 .glabel::before,.glabel::after{content:"";flex:1;border-top:1.5px dashed var(--line)}
 
@@ -103,7 +119,7 @@ section{scroll-margin-top:120px}
 .node,.card{background:var(--card);border:1px solid var(--cardline);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgb(0 0 0/.08)}
 .node{position:absolute;z-index:10;width:300px;cursor:pointer;transition:opacity .15s,box-shadow .15s}
 .node:hover{box-shadow:0 6px 16px rgb(0 0 0/.14)}
-.node.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring);z-index:30}
+.node.on{border-color:var(--path);box-shadow:0 0 0 4px var(--path-ring);z-index:30}
 .node.rel{border-color:var(--edge);z-index:20}
 .nh{display:flex;align-items:center;gap:8px;padding:9px 12px;color:#fff;cursor:pointer;user-select:none}
 .t-end .nh{background:var(--end)}.t-stage .nh{background:var(--stage)}.t-decision .nh{background:var(--decision)}.t-action .nh{background:var(--action)}.t-say .nh{background:var(--say)}
@@ -160,7 +176,7 @@ details[open] .pv.d{display:none}
 .go span{display:block;font-size:12px;font-weight:600;color:var(--plum)}
 .go p{font-size:12.5px;color:var(--ink2)}
 @media (max-width:768px){.pills{display:none}.search input{width:160px}}
-@media print{:root{color-scheme:light!important}.zbar,.top,.panel,.tools,.legend{display:none!important}.wrap{overflow:visible;background:none;padding:0}.node,.card{break-inside:avoid}}
+@media print{:root{color-scheme:light!important}.tbar,.zbar,.top,.panel,.tools,.legend{display:none!important}.wrap{overflow:visible;background:none;padding:0}.node,.card{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -189,9 +205,10 @@ details[open] .pv.d{display:none}
   <svg id="svg" xmlns="http://www.w3.org/2000/svg"><defs>
     <marker id="mf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--edge)"/></marker>
     <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--edgeb)"/></marker>
-    <marker id="mh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+    <marker id="mh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--path)"/></marker>
   </defs></svg>
 </div></div></div>
+<div class="tbar" id="tbar" role="region" aria-label="Path being followed" hidden><div class="crumbs" id="crumbs"></div><div class="tb-act"><button class="btn" id="tundo" type="button">Undo step</button><button class="btn" id="tdet" type="button" aria-pressed="true">Details</button><button class="btn" id="tcopy" type="button">Copy link</button><button class="btn" id="tclear" type="button">Clear path</button></div></div>
 <div class="zbar" id="zbar" hidden><div class="zoom" role="group" aria-label="Zoom"><button class="btn" id="zout" type="button" aria-label="Zoom out" title="Zoom out (−)">−</button><button class="btn zv" id="zval" type="button" aria-label="Reset zoom to 100%" title="Reset to 100% (0)">100%</button><button class="btn" id="zin" type="button" aria-label="Zoom in" title="Zoom in (+)">+</button></div><button class="btn" id="fitb" type="button" aria-pressed="false">Fit to screen</button></div>
 <main class="wide" id="sections"></main>
 <aside class="panel" id="panel" aria-label="Node details" inert>
@@ -357,7 +374,7 @@ function layout(){
     e.p.setAttribute('d','M'+p.join('L'));
     if(!e.lab) continue;
     const atTop=e.k!=='lane'&&e.k!=='under'&&(e.bundle||outN(e.s)>2);
-    let [lx,ly]=e.k==='lane'?[laneX(e),(e.y1+e.y2)/2]:e.bundle||outN(e.s)>2?[e.tx,e.k==='under'?p[3][1]+14:tT-14]:mid(p);
+    let [lx,ly]=e.k==='lane'?[laneX(e),(e.y1+e.y2)/2]:e.bundle||outN(e.s)>2?[e.tx,e.k==='under'?p[3][1]+14:tT-34]:mid(p);
     const lw=e.label.length*6.6+18;
     // a label just above its target card only moves up, so a card never covers it
     for(let i=1;i<12&&boxes.some(b=>Math.abs(b[0]-lx)<(b[2]+lw)/2&&Math.abs(b[1]-ly)<20);i++) ly=atTop?ly-22:ly+(i%2?1:-1)*22*i;
@@ -379,7 +396,7 @@ $('fitb').addEventListener('click',()=>{fitOn=!fitOn;if(!fitOn)K=1;setFitBtn();s
 $('zin').addEventListener('click',()=>zoomTo(K*1.2)); $('zout').addEventListener('click',()=>zoomTo(K/1.2)); $('zval').addEventListener('click',()=>zoomTo(1));
 addEventListener('resize',()=>{if(fitOn)scale();});
 // zoom bar floats bottom-right only while the flow is on screen
-new IntersectionObserver(([e])=>$('zbar').hidden=!e.isIntersecting).observe($('wrap'));
+new IntersectionObserver(([e])=>{flowSeen=e.isIntersecting;$('zbar').hidden=!flowSeen;crumbs();}).observe($('wrap'));
 // ctrl/cmd + wheel zooms around the pointer (a trackpad pinch arrives as ctrl + wheel too)
 $('wrap').addEventListener('wheel',ev=>{if(!ev.ctrlKey&&!ev.metaKey)return;ev.preventDefault();zoomTo(K*Math.exp(-ev.deltaY*.0015),ev.clientX,ev.clientY);},{passive:false});
 // + / - / 0 on the keyboard, unless typing; ctrl + and ctrl - stay the browser's own zoom
@@ -397,17 +414,54 @@ addEventListener('pointermove',ev=>{
 addEventListener('pointerup',()=>{drag=null;$('wrap').classList.remove('drag');});
 $('wrap').addEventListener('click',ev=>{if(dragged){dragged=false;ev.stopPropagation();ev.preventDefault();}},true);
 
-/* ---------- selection and side panel ---------- */
-let act=null;
-function unmark(){canvas.classList.remove('sel');canvas.querySelectorAll('.hl').forEach(x=>{x.classList.remove('hl');if(x.tagName==='path')x.setAttribute('marker-end',x.classList.contains('back')?'url(#mb)':'url(#mf)');});canvas.querySelectorAll('.on,.rel').forEach(x=>x.classList.remove('on','rel'));}
-function close(h){act=null;unmark();$('panel').classList.remove('open');$('panel').inert=true;if(!h&&history.state?.sel)history.pushState({sel:null},'',location.pathname+location.search);}
-function select(id,h){
-  if(act===id) return close(h);
-  unmark(); act=id; canvas.classList.add('sel'); EL[id].classList.add('on');
-  for(const e of EDGES) if(e.s.id===id){EL[e.t.id].classList.add('rel');svg.appendChild(e.p);e.p.classList.add('hl');e.p.setAttribute('marker-end','url(#mh)');e.lab?.classList.add('hl');}
-  panel(BY[id]);
-  if(!h) history.pushState({sel:id},'','#n-'+encodeURIComponent(id));
+/* ---------- path tracing and side panel ---------- */
+// The trail is the path being walked. Clicking a next step adds it, clicking an earlier step goes
+// back to it, any other card is added as a jump. The panel is only the details view: closing it
+// keeps the path lit. The trail lives in the URL (#path=a,b,c), so Back undoes a step and a path can be shared.
+let trail=[], details=true, flowSeen=true;
+const cur=()=>trail[trail.length-1];
+const between=(a,b)=>EDGES.filter(e=>e.s.id===a&&e.t.id===b);
+function unmark(){
+  canvas.classList.remove('sel');
+  canvas.querySelectorAll('.hl,.nx').forEach(x=>{x.classList.remove('hl','nx');if(x.tagName==='path')x.setAttribute('marker-end',x.classList.contains('back')?'url(#mb)':'url(#mf)');});
+  canvas.querySelectorAll('.on,.rel,.trail').forEach(x=>x.classList.remove('on','rel','trail'));
+  canvas.querySelectorAll('.ni[data-step]').forEach(x=>delete x.dataset.step);
 }
+const labOf=e=>e.lab||e.bundle?.find(x=>x.lab)?.lab;
+function lit(e,c){svg.appendChild(e.p);e.p.classList.add(c);e.p.setAttribute('marker-end',c==='hl'?'url(#mh)':'url(#mf)');const l=labOf(e);if(l&&!(c==='nx'&&l.classList.contains('hl')))l.classList.add(c);}
+function mark(){
+  unmark(); const id=cur();
+  if(id){
+    canvas.classList.add('sel');
+    trail.forEach((t,i)=>{EL[t].classList.add('trail');EL[t].querySelector('.ni').dataset.step=i+1;});
+    for(let i=1;i<trail.length;i++) between(trail[i-1],trail[i]).forEach(e=>lit(e,'hl'));
+    EL[id].classList.add('on');
+    for(const e of EDGES) if(e.s.id===id){EL[e.t.id].classList.add('rel');if(!e.p.classList.contains('hl'))lit(e,'nx');}
+  }
+  crumbs();
+}
+function crumbs(){
+  $('tbar').hidden=!(trail.length&&flowSeen);
+  if(!trail.length){$('crumbs').innerHTML='';return;}
+  $('crumbs').innerHTML='<b>Path · '+trail.length+(trail.length>1?' steps':' step')+'</b>'+trail.map((t,i)=>(i?'<i title="'+(between(trail[i-1],t).length?'next step':'jump, no arrow between these')+'">'+(between(trail[i-1],t).length?'→':'⤳')+'</i>':'')
+    +'<button type="button" data-step="'+i+'"'+(i===trail.length-1?' class="cur" aria-current="step"':'')+' title="'+esc(t+' · '+BY[t].label)+'">'+esc(BY[t].label)+'</button>').join('');
+  $('crumbs').scrollLeft=$('crumbs').scrollWidth;
+  $('tundo').disabled=trail.length<2;
+  $('tdet').setAttribute('aria-pressed',String(details));
+}
+const hashOf=t=>t.length?'#path='+t.map(encodeURIComponent).join(','):location.pathname+location.search;
+function save(push){history[push?'pushState':'replaceState']({trail:[...trail]},'',hashOf(trail));}
+function hidePanel(){$('panel').classList.remove('open');$('panel').inert=true;document.body.classList.remove('pop');}
+function showDetails(on){details=on;if(on&&cur())panel(BY[cur()]);else hidePanel();crumbs();}
+function step(id,h){
+  if(id===cur()) return showDetails(!$('panel').classList.contains('open'));
+  const at=trail.lastIndexOf(id);
+  // a next step is always added, so a loop can be walked twice; an earlier step off the arrows rewinds to it
+  if(at>=0&&!(cur()&&between(cur(),id).length)) trail=trail.slice(0,at+1); else trail.push(id);
+  mark(); if(details) panel(BY[id]);
+  if(!h) save(true);
+}
+function setTrail(t,push){trail=t.filter(id=>BY[id]);mark();if(details&&cur())panel(BY[cur()]);else hidePanel();save(push);}
 function go(e){return '<button class="go'+(e.back?' back':'')+'" type="button" data-go="'+esc(e.id)+'"><b>'+esc(e.label||'next')+'</b><span>'+esc(e.name)+'</span>'+(e.desc?'<p>'+fmt(e.desc)+'</p>':'')+'</button>';}
 function panel(n){
   const inc=EDGES.filter(e=>e.t===n), out=EDGES.filter(e=>e.s===n), t=TYPES[n.type]?n.type:'say';
@@ -421,26 +475,31 @@ function panel(n){
   if(inc.length) h+='<h4>Comes from ('+inc.length+')</h4>'+inc.map(e=>go({id:e.s.id,label:e.label,name:e.s.label,back:e.back})).join('');
   if(out.length) h+='<h4>Leads to ('+out.length+')</h4>'+out.map(e=>go({id:e.t.id,label:e.label,name:'→ '+e.t.label,desc:e.desc,back:e.back})).join('');
   else if(n.ends) h+='<h4>Next</h4><div class="np">The call ends here.</div>';
-  $('pbody').innerHTML=h; $('panel').inert=false; $('panel').classList.add('open'); $('panel').scrollTop=0;
+  $('pbody').innerHTML=h; $('panel').inert=false; $('panel').classList.add('open'); document.body.classList.add('pop'); $('panel').scrollTop=0;
 }
 function jump(id){
-  if(BY[id]){act=null;select(id);EL[id].scrollIntoView({behavior:'smooth',block:'center',inline:'center'});return;}
+  if(BY[id]){step(id);EL[id].scrollIntoView({behavior:'smooth',block:'center',inline:'center'});return;}
   const c=$('c-'+id); if(!c) return;
   if(c.tagName==='DETAILS') c.open=true;
   c.scrollIntoView({behavior:'smooth',block:'center'}); c.classList.add('flash'); setTimeout(()=>c.classList.remove('flash'),1600);
 }
 canvas.addEventListener('click',ev=>{
-  const el=ev.target.closest('.node'); if(!el) return close();
+  const el=ev.target.closest('.node'); if(!el) return hidePanel();
   if(ev.target.closest('.nh')) return setMin(el,!el.classList.contains('min'));
-  select(el.dataset.id);
+  step(el.dataset.id);
 });
-canvas.addEventListener('keydown',ev=>{const el=ev.target.closest('.node');if(el&&ev.target===el&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();select(el.dataset.id);}});
-$('wrap').addEventListener('click',ev=>{if(ev.target===$('wrap'))close();});
+canvas.addEventListener('keydown',ev=>{const el=ev.target.closest('.node');if(el&&ev.target===el&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();step(el.dataset.id);}});
+$('wrap').addEventListener('click',ev=>{if(ev.target===$('wrap'))hidePanel();});
 $('pbody').addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b)jump(b.dataset.go);});
-$('pclose').addEventListener('click',()=>close());
-// history: each selection is one step, so Back walks back through what was opened
-addEventListener('popstate',ev=>{const id=ev.state?.sel;if(id&&BY[id]){if(act!==id)select(id,true);}else if(act)close(true);});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){close();$('dd').hidden=true;}});
+$('pclose').addEventListener('click',()=>showDetails(false));
+$('crumbs').addEventListener('click',ev=>{const b=ev.target.closest('[data-step]');if(!b)return;setTrail(trail.slice(0,+b.dataset.step+1),true);EL[cur()].scrollIntoView({behavior:'smooth',block:'center',inline:'center'});});
+$('tundo').addEventListener('click',()=>{if(trail.length>1){setTrail(trail.slice(0,-1),true);EL[cur()].scrollIntoView({behavior:'smooth',block:'center',inline:'center'});}});
+$('tdet').addEventListener('click',()=>showDetails(!details));
+$('tclear').addEventListener('click',()=>setTrail([],true));
+$('tcopy').addEventListener('click',async()=>{const u=location.href;try{await navigator.clipboard.writeText(u);$('tcopy').textContent='Copied';}catch{prompt('Copy this link',u);}setTimeout(()=>$('tcopy').textContent='Copy link',1400);});
+addEventListener('popstate',ev=>{trail=(ev.state?.trail||[]).filter(id=>BY[id]);mark();if(details&&cur())panel(BY[cur()]);else hidePanel();});
+// Escape closes the panel first, then clears the path
+document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;$('dd').hidden=true;if($('panel').classList.contains('open'))hidePanel();else if(trail.length)setTrail([],true);});
 
 /* ---------- sections ---------- */
 const SECS=D.sections||[];
@@ -479,7 +538,7 @@ $('nav').innerHTML=[['flow','Call flow',flow.length],...SECS.map(s=>[s.id,s.titl
   +(D.notes?.length?'<a href="#sec-notes">Notes<b>'+D.notes.length+'</b></a>':'')+'<span class="sp"></span><button class="btn pri" data-open="*" type="button">Expand all</button><button class="btn" data-close="*" type="button">Collapse all</button>';
 const used=new Set(NODES.map(n=>n.type));
 $('legend').innerHTML=Object.entries(TYPES).filter(([k])=>used.has(k)).map(([k,[,l]])=>'<span><i class="sw" style="background:var(--'+k+')"></i>'+esc(l)+'</span>').join('')
-  +'<span><i class="ln"></i>next step</span><span><i class="ln back"></i>loop back</span><span>Click a card header to expand it, the card body to trace its next steps. Drag to move around; Ctrl + scroll or + / − to zoom.</span>';
+  +'<span><i class="ln"></i>next step</span><span><i class="ln back"></i>loop back</span><span>Click a card to start a path, then its next steps to follow it; × hides the details, the path stays. Drag to move around; Ctrl + scroll or + / − to zoom.</span>';
 const links=[...$('nav').querySelectorAll('a')];
 // the flow canvas sits outside its section, so it is watched too and counts as the flow
 const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const id=e.target.id==='wrap'?'sec-flow':e.target.id;links.forEach(a=>a.classList.toggle('on',a.hash==='#'+id));}},{rootMargin:'-130px 0px -65% 0px'});
@@ -501,8 +560,14 @@ const full=()=>location.hash==='#full';
 ALL.forEach(k=>setSec(k,full()));
 addEventListener('hashchange',()=>{if(full())ALL.forEach(k=>setSec(k,true));});
 layout();
-const deep=/^#n-(.+)$/.exec(location.hash), did=deep&&decodeURIComponent(deep[1]);
-if(did&&BY[did]){history.replaceState({sel:did},'');select(did,true);requestAnimationFrame(()=>EL[did].scrollIntoView({block:'center',inline:'center'}));}
+// a path link (#path=a,b or the older #n-id) works on load and when pasted into an open tab
+function fromHash(){
+  const hp=/^#path=(.+)$/.exec(location.hash), hn=/^#n-(.+)$/.exec(location.hash);
+  const t=(hp?hp[1].split(',').map(decodeURIComponent):hn?[decodeURIComponent(hn[1])]:[]).filter(id=>BY[id]);
+  if(!t.length||t.join()===trail.join()) return;
+  setTrail(t,false); requestAnimationFrame(()=>EL[cur()].scrollIntoView({block:'center',inline:'center'}));
+}
+fromHash(); addEventListener('hashchange',fromHash);
 })();
 </script>
 </body>

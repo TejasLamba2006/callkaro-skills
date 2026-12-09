@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Call flow</title>
+<link rel="icon" id="fav">
+<style>
+/* ponytail: light-dark() needs Chrome 123 / Safari 17.5 / Firefox 120; older browsers get no colours, add a [data-theme] block if that matters */
+:root{color-scheme:light dark;
+--plum:light-dark(#835e81,#b892b6);--coral:#f76482;--maroon:#6f0013;--blush:light-dark(#eeced8,#3a2633);
+--bg:light-dark(#fafafa,#120e14);--card:light-dark(#fff,#1c1620);--surface:light-dark(#fff,#18131b);
+--soft:light-dark(#f4eef3,#262029);--soft2:light-dark(#faf7fa,#211b24);
+--ink:light-dark(#1d1520,#ece6ee);--ink2:light-dark(#433a47,#cbc1ce);--ink3:light-dark(#6b6170,#9a8f9e);--ink4:light-dark(#9d93a1,#6e6472);
+--line:light-dark(#ebe3ea,#2e2632);--cardline:light-dark(#e9e0e8,#2f2733);--dot:light-dark(#ecdbe2,#2a2129);
+--edge:light-dark(#c9adc7,#7d5f7b);--edgeb:light-dark(#f76482,#f47a93);--accent:light-dark(#835e81,#d4a9d1);
+--end:#6f0013;--stage:#835e81;--decision:#b45309;--action:#0f766e;--say:#c2365c;
+--say-bg:light-dark(#fff0f3,#2c1820);--act-bg:light-dark(#edf8f6,#12282a);--stage-bg:light-dark(#f7f0f6,#271d27);--script:light-dark(#2a1e26,#efe7ec);
+--note-bg:light-dark(#f7f4f7,#211c24);--note-line:light-dark(#cfc3cd,#40364a);--note:light-dark(#584e5c,#b9aebd);
+--todo-bg:light-dark(#efeaee,#29232c);--todo:light-dark(#3b3340,#d9d0dc);
+--dec-bg:light-dark(#fff7ed,#2a1d0e);--dec:light-dark(#7c2d12,#fdba74);--dec-h:light-dark(#b45309,#fbbf24);
+--var-bg:light-dark(#fdeef2,#3a1c27);--var-line:light-dark(#f9c3cf,#6a2d41);--var:light-dark(#a3193f,#ffb3c4);
+--el-line:light-dark(#dcc8da,#4a3a4a);--el:light-dark(#6d4a6b,#e2c6df);
+--elb-bg:light-dark(#fff0f3,#2c1820);--elb-line:light-dark(#f9b8c6,#6a2d41);--elb:light-dark(#c2365c,#ff9db3);
+--elh-bg:light-dark(#835e81,#b892b6);--elh:light-dark(#fff,#120e14);--ring:rgb(131 94 129/.3);--on-plum:light-dark(#fff,#1a1019);
+--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI","Nirmala UI","Noto Sans Devanagari","Noto Sans",Roboto,sans-serif;
+--mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.wide{max-width:1900px;margin-inline:auto;padding-inline:16px}
+
+/* header: title row + section nav, one sticky block */
+.top{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--line)}
+.top::before{content:"";display:block;height:3px;background:linear-gradient(90deg,var(--maroon),var(--plum) 45%,var(--coral))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 24px}
+.ck{display:flex;align-items:center;gap:9px;padding-right:14px;margin-right:2px;border-right:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.ck img{width:34px;height:34px;display:block}
+.ck b{font-size:15px;font-weight:700;letter-spacing:-.01em}.ck b span{color:var(--coral)}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--blush);color:var(--plum);display:grid;place-items:center;font-weight:700;overflow:hidden;flex-shrink:0}
+.logo.img{background:#fff;border:1px solid var(--line);padding:3px}.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.brand{font-weight:600;line-height:1.2}
+.brand small{display:block;font-weight:400;font-size:12px;color:var(--ink3)}
+.pills{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.pill{font:500 11.5px var(--mono);color:var(--ink2);background:var(--soft);border:1px solid var(--line);padding:4px 10px;border-radius:14px;white-space:nowrap}
+.pill b{color:var(--plum);font-weight:700}
+.search{position:relative}
+.search input{font:inherit;font-size:13px;width:220px;padding:6px 12px;border:1px solid var(--line);border-radius:16px;background:var(--soft2);color:var(--ink)}
+.dd{position:absolute;top:calc(100% + 6px);right:0;width:320px;max-height:360px;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgb(0 0 0/.18)}
+.dd button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--soft);padding:8px 12px}
+.dd button:hover,.dd button:focus{background:var(--soft2)}
+.dd small{display:block;font:10px var(--mono);color:var(--ink4)}
+.dd p{padding:10px 12px;font-size:12px;color:var(--ink4)}
+.theme{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--soft);font-size:16px;line-height:1}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 24px 8px}
+.nav a{font-size:13px;font-weight:500;color:var(--ink2);text-decoration:none;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.nav a.on{background:var(--plum);border-color:var(--plum);color:var(--on-plum)}
+.nav a b{font:600 11px var(--mono);opacity:.7;margin-left:4px}
+.nav .sp{flex:1}
+.btn{font-size:12.5px;font-weight:600;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 11px}
+.btn:hover,.nav a:hover,.theme:hover{border-color:var(--plum);color:var(--plum)}
+.nav a.on:hover{color:var(--on-plum)}
+.btn.pri{background:var(--plum);border-color:var(--plum);color:var(--on-plum)}.btn.pri:hover{filter:brightness(1.08);color:var(--on-plum)}
+.search input:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 3px var(--ring)}
+.foot{display:flex;align-items:center;justify-content:center;gap:8px;padding:22px;color:var(--ink4);font-size:12px;border-top:1px solid var(--line)}.foot img{width:18px;height:18px}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:14px;padding:10px 16px;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px}
+.ln{width:26px;border-top:2.4px solid var(--edge)}
+.ln.back{border-top-style:dashed;border-color:var(--edgeb)}
+
+section{scroll-margin-top:120px}
+.sh{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:26px 0 10px}
+.sh h2{font-size:21px;line-height:1.1;padding-left:11px;border-left:4px solid var(--coral)}
+.sh p{flex:1 1 360px;max-width:760px;font-size:13.5px;color:var(--ink3)}
+.sh .tools{margin-left:auto;display:flex;gap:6px}
+.intro{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--ink2)}
+
+/* flow canvas */
+.wrap{overflow:auto;padding:24px;background:radial-gradient(circle,var(--dot) 1.2px,transparent 1.2px) 0 0/24px 24px}
+.canvas{position:relative;margin:0 auto}
+.canvas svg{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.canvas svg>path{fill:none;stroke:var(--edge);stroke-width:2.2;stroke-linejoin:round}
+.canvas svg>path.back{stroke:var(--edgeb);stroke-dasharray:7 5}
+.canvas svg>path.hl{stroke:var(--accent);stroke-width:3.2}
+.el{position:absolute;z-index:4;transform:translate(-50%,-50%);pointer-events:none;background:var(--card);border:1.4px solid var(--el-line);font:600 10px var(--mono);color:var(--el);padding:2px 8px;border-radius:11px;white-space:nowrap}
+.el.back{border-color:var(--elb-line);color:var(--elb);background:var(--elb-bg)}
+.el.hl{border-color:var(--accent);background:var(--elh-bg);color:var(--elh)}
+.sel svg>path:not(.hl),.sel .el:not(.hl){opacity:.3}
+.sel .node:not(.on):not(.rel){opacity:.5}
+.glabel{position:absolute;left:0;right:0;display:flex;align-items:center;gap:12px;font-size:12px;font-weight:600;color:var(--ink3)}
+.glabel::before,.glabel::after{content:"";flex:1;border-top:1.5px dashed var(--line)}
+
+/* cards: flow nodes and section cards share these */
+.node,.card{background:var(--card);border:1px solid var(--cardline);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgb(0 0 0/.08)}
+.node{position:absolute;z-index:10;width:300px;cursor:pointer;transition:opacity .15s,box-shadow .15s}
+.node:hover{box-shadow:0 6px 16px rgb(0 0 0/.14)}
+.node.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring);z-index:30}
+.node.rel{border-color:var(--edge);z-index:20}
+.nh{display:flex;align-items:center;gap:8px;padding:9px 12px;color:#fff;cursor:pointer;user-select:none}
+.t-end .nh{background:var(--end)}.t-stage .nh{background:var(--stage)}.t-decision .nh{background:var(--decision)}.t-action .nh{background:var(--action)}.t-say .nh{background:var(--say)}
+.ni{width:22px;height:22px;border-radius:6px;background:rgb(255 255 255/.22);display:grid;place-items:center;font-size:11px;flex-shrink:0}
+.nt{flex:1;min-width:0;font-size:13px;font-weight:600;line-height:1.25}
+.chev{width:24px;height:24px;border:0;border-radius:6px;background:rgb(255 255 255/.18);color:#fff;flex-shrink:0;transition:transform .15s}
+.min .chev,.card:not([open]) .nh::after{transform:rotate(-90deg)}
+.card>summary{list-style:none}
+.card>summary::-webkit-details-marker{display:none}
+details.card .nh::after{content:"▾";width:24px;height:24px;border-radius:6px;background:rgb(255 255 255/.18);display:grid;place-items:center;flex-shrink:0;transition:transform .15s}
+.nb,.card .pv{padding:9px 12px}
+.card .pv+.nb{padding-top:0}
+.id{font:10px var(--mono);color:var(--ink4);margin-bottom:6px}
+.badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;background:rgb(255 255 255/.94)}
+.b-act{color:#0f766e}.b-loop{color:#c2365c}.b-end{color:#6f0013}.b-todo{color:#495057;border:1px dashed #868e96}
+.ns,.np,.nn,.ndc,.en{margin-bottom:7px;font-size:12.5px;line-height:1.65;white-space:pre-line}
+.ns{background:var(--say-bg);border-left:3px solid var(--say);border-radius:0 8px 8px 0;padding:8px 11px;color:var(--script)}
+.t-action .ns{background:var(--act-bg);border-left-color:var(--action)}
+.t-end .ns,.t-stage .ns{background:var(--stage-bg);border-left-color:var(--stage)}
+.np{font-size:12px;color:var(--ink2)}
+.nn{background:var(--note-bg);border:1px dashed var(--note-line);border-radius:7px;padding:7px 10px;font-size:11.5px;color:var(--note)}
+.nn.todo{background:var(--todo-bg);border-color:#868e96;color:var(--todo)}
+.ndc{background:var(--dec-bg);border-left:3px solid #f59e0b;border-radius:0 8px 8px 0;padding:7px 11px;font-size:11.5px;color:var(--dec)}
+.ndc b{display:block;font-size:10.5px;color:var(--dec-h)}
+.en{font-size:11.5px;color:var(--ink3)}
+.en::before{content:"EN · ";font:600 11px var(--mono);color:var(--ink4)}
+.var{background:var(--var-bg);color:var(--var);border:1px solid var(--var-line);border-radius:4px;padding:0 4px;font:600 10.5px var(--mono);white-space:nowrap}
+.min .x,.min .id{display:none}
+.min .nb>:first-child,.card:not([open]) .pv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:0}
+details[open] .pv.d{display:none}
+.rows{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:6px}
+.rows td{padding:5px 6px;border-top:1px solid var(--soft);vertical-align:top;overflow-wrap:anywhere}
+.rows td:first-child{font:11px var(--mono);color:var(--ink3);width:38%}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.chips span{font-size:11.5px;background:var(--soft2);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;align-items:start}
+.card.flash{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+.notes{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px 14px 36px;font-size:12.5px;color:var(--ink2);margin-bottom:40px}
+.notes li{margin-bottom:4px}
+
+/* side panel */
+.panel{position:fixed;inset:0 0 0 auto;z-index:300;width:min(520px,100vw);overflow-y:auto;background:var(--surface);border-left:1px solid var(--line);box-shadow:-10px 0 32px rgb(0 0 0/.2);transform:translateX(105%);transition:transform .22s;padding:26px 26px 40px}
+.panel.open{transform:none}
+.pc{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:8px;background:var(--soft);border:1px solid var(--line);font-size:20px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:5px;margin-bottom:10px;color:#fff}
+.panel h3{font-size:20px;line-height:1.25;margin:4px 0 14px;padding-right:40px}
+.panel h4{font-size:11px;font-weight:700;color:var(--ink4);margin:18px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.panel .ns,.panel .nn,.panel .ndc,.panel .np{font-size:13px}
+.steps{background:var(--soft2);border:1px solid var(--line);border-radius:9px;padding:8px 14px 8px 30px;font-size:13px;color:var(--ink2)}
+.go{display:block;width:100%;text-align:left;background:var(--soft2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:7px;padding:9px 12px;margin-bottom:8px}
+.go.back{border-left-color:var(--edgeb)}
+.go:hover{background:var(--soft)}
+.go b{display:block;font:600 11.5px var(--mono)}
+.go span{display:block;font-size:12px;font-weight:600;color:var(--plum)}
+.go p{font-size:12.5px;color:var(--ink2)}
+@media (max-width:768px){.pills{display:none}.search input{width:160px}}
+@media print{:root{color-scheme:light!important}.top,.panel,.tools,.legend{display:none!important}.wrap{overflow:visible;background:none;padding:0}.node,.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="ck" href="https://callkaro.ai" target="_blank" rel="noopener"><img src="__CK_LOGO__" alt="CallKaro AI"><b>CallKaro<span> AI</span></b></a>
+    <div class="logo" id="logo"></div>
+    <div class="brand" id="brand"></div>
+    <div class="pills" id="pills"></div>
+    <div class="search">
+      <input id="q" type="search" placeholder="Find a node or card" autocomplete="off" aria-label="Find a node or card">
+      <div class="dd" id="dd" hidden></div>
+    </div>
+    <button class="theme" id="theme" type="button" aria-label="Switch to dark mode"></button>
+  </div>
+  <nav class="nav" id="nav" aria-label="Sections"></nav>
+</header>
+<main class="wide">
+  <div class="legend" id="legend"></div>
+  <section id="sec-flow">
+    <div class="sh"><h2>Call flow</h2><p id="flowNote"></p>
+      <div class="tools"><button class="btn" data-open="flow" type="button">Expand</button><button class="btn" data-close="flow" type="button">Collapse</button></div></div>
+  </section>
+</main>
+<div class="wrap" id="wrap"><div class="canvas" id="canvas">
+  <svg id="svg" xmlns="http://www.w3.org/2000/svg"><defs>
+    <marker id="mf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--edge)"/></marker>
+    <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--edgeb)"/></marker>
+    <marker id="mh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+  </defs></svg>
+</div></div>
+<main class="wide" id="sections"></main>
+<aside class="panel" id="panel" aria-label="Node details" inert>
+  <button class="pc" id="pclose" type="button" aria-label="Close">×</button>
+  <div id="pbody"></div>
+</aside>
+
+<footer class="foot"><img id="ckfoot" alt="">Call flow prepared by CallKaro AI</footer>
+<script type="application/json" id="flow-data">__FLOW_JSON__</script>
+<script>
+(()=>{'use strict';
+const D=JSON.parse(document.getElementById('flow-data').textContent);
+const $=id=>document.getElementById(id), M=D.meta||{};
+const W=300,COLW=370,GAP=56,TRACK=22,LANE=24,SIDE=100;
+const TYPES={end:['■','Call end / closing'],stage:['◆','Stage (node)'],decision:['◇','Decision (in code)'],action:['●','Backend action'],say:['○',(M.agent||'Agent')+' says']};
+const esc=s=>s==null?'':String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=s=>esc(s).replace(/(&#60;[a-z_][\w.]*&#62;|\{\{?[\w.]+\}?\}|₹\([^)]+\)|\[[a-z][a-z _]*\])/gi,'<span class="var">$1</span>');
+const icon=t=>(TYPES[t]||TYPES.say)[0];
+
+// theme: follows the OS until the reader picks one; the pick is remembered per browser
+const root=document.documentElement, sys=matchMedia('(prefers-color-scheme: dark)'), tb=$('theme');
+const store=v=>{try{return v===undefined?localStorage.getItem('cf-theme'):localStorage.setItem('cf-theme',v);}catch{return null;}};
+const isDark=()=>(root.style.colorScheme||(sys.matches?'dark':'light'))==='dark';
+const paint=()=>{const d=isDark();tb.textContent=d?'☀':'☾';tb.setAttribute('aria-label','Switch to '+(d?'light':'dark')+' mode');};
+if(store()) root.style.colorScheme=store();
+tb.addEventListener('click',()=>{const v=isDark()?'light':'dark';root.style.colorScheme=v;store(v);paint();});
+sys.addEventListener('change',paint); paint();
+
+document.title=(M.title||'Call flow')+' · call flow · CallKaro AI';
+// one embedded copy of the CallKaro logo, reused for the footer and the tab icon
+$('ckfoot').src=$('fav').href=document.querySelector('.ck img').src;
+document.documentElement.lang=M.lang||'en';
+if(M.logoImg&&/^data:image\//.test(M.logoImg)){const i=new Image();i.src=M.logoImg;i.alt=(M.title||'Client')+' logo';i.onerror=()=>{$('logo').className='logo';$('logo').textContent=M.logo||(M.title||'C')[0];};$('logo').className='logo img';$('logo').appendChild(i);}
+else $('logo').textContent=M.logo||(M.title||'C')[0];
+$('brand').innerHTML=esc(M.title||'Call flow')+'<small>'+esc(M.subtitle||'')+'</small>';
+$('flowNote').textContent=D.flowNote||'';
+
+/* ---------- graph ---------- */
+const NODES=D.nodes||[], BY=Object.fromEntries(NODES.map(n=>[n.id,n])), EL={};
+const EDGES=[];
+for(const n of NODES) for(const b of n.next||[]) BY[b.to]?EDGES.push({...b,s:n,t:BY[b.to]}):console.warn('missing target',n.id,b.to);
+const flow=NODES.filter(n=>!n.global), globals=NODES.filter(n=>n.global);
+
+// rank: given, else BFS depth from the start node; unreached nodes go one row below the flow
+const start=flow.find(n=>n.start)||flow[0], depth=new Map(start?[[start,0]]:[]);
+for(const q=start?[start]:[];q.length;){const n=q.shift();for(const e of EDGES)if(e.s===n&&!depth.has(e.t)){depth.set(e.t,depth.get(n)+1);q.push(e.t);}}
+for(const n of flow) n.r=n.rank??depth.get(n);
+let maxR=Math.max(0,...flow.filter(n=>n.r!=null).map(n=>n.r));
+for(const n of flow) if(n.r==null) n.r=maxR+1;
+maxR=Math.max(0,...flow.map(n=>n.r));
+for(const n of globals) n.r=n.rank??maxR+1;
+const gStart=globals.length?Math.min(...globals.map(n=>n.r)):-9;
+maxR=Math.max(0,...NODES.map(n=>n.r));
+
+// column: given, else spread the row's nodes around 0
+const rows=[]; for(const n of NODES)(rows[n.r]??=[]).push(n);
+for(const row of rows) if(row){const free=row.filter(n=>n.col==null);free.forEach((n,i)=>n.c=i-(free.length-1)/2);row.forEach(n=>{if(n.col!=null)n.c=n.col;});}
+const minC=Math.min(...NODES.map(n=>n.c)), maxC=Math.max(...NODES.map(n=>n.c)), midC=(minC+maxC)/2;
+
+// edge kind: down (next row or further), under (same row), lane (up, or down through a card)
+const cx=n=>(n.c-minC)*COLW+W/2;
+for(const e of EDGES){
+  if(e.t.r===e.s.r) e.k='under';
+  else if(e.t.r<e.s.r) e.k='lane';
+  else e.k=NODES.some(m=>m.r>e.s.r&&m.r<e.t.r&&Math.abs(cx(m)-cx(e.t))<W/2+10)?'lane':'down';
+  e.back=!!e.back||e.t.r<=e.s.r;
+}
+// lanes left or right of the flow, nearest first
+const laneN={L:0,R:0};
+for(const e of EDGES) if(e.k==='lane'){e.side=(e.s.c+e.t.c)/2<midC?'L':'R';e.lane=laneN[e.side]++;}
+const padL=SIDE+LANE*laneN.L, padR=SIDE+LANE*laneN.R;
+for(const n of NODES) n.x=padL+(n.c-minC)*COLW;
+const laneX=e=>e.side==='L'?padL-30-LANE*e.lane:padL+(maxC-minC)*COLW+W+30+LANE*e.lane;
+
+// ports: spread edges along the bottom (out) and top or bottom (in) of each card, ordered by where they go
+const far=e=>e.k==='lane'?(e.side==='L'?-1e9:1e9):null;
+const spread=(list,key,set)=>{list.sort((a,b)=>key(a)-key(b));const k=list.length,step=k>1?Math.min(36,(W-60)/(k-1)):0;list.forEach((e,i)=>set(e,(i-(k-1)/2)*step));};
+for(const n of NODES){
+  spread(EDGES.filter(e=>e.s===n),e=>far(e)??e.t.x,(e,v)=>e.sx=n.x+W/2+v);
+  spread(EDGES.filter(e=>e.t===n&&e.k!=='under'),e=>far(e)??e.s.x,(e,v)=>e.tx=n.x+W/2+v);
+  spread(EDGES.filter(e=>e.t===n&&e.k==='under'),e=>e.s.x,(e,v)=>e.tx=n.x+W/2+v);
+}
+// horizontal tracks per gap (gap g sits below row g; -1 is the top margin)
+const gaps={}, track=(g,e,slot)=>{(gaps[g]??=[]).push([e,slot]);};
+for(const e of EDGES) if(e.k==='under') track(e.s.r,e,'y1');
+for(const e of EDGES){
+  if(e.k==='down'&&Math.abs(e.sx-e.tx)>=2) track(e.s.r,e,'y1');
+  if(e.k==='lane'){track(e.s.r,e,'y1');track(e.t.r-1,e,'y2');}
+}
+// order tracks to cut crossings: same-row loops nearest the cards (short spans first),
+// then rightward runs from the rightmost source, then leftward runs from the leftmost source
+const ord=([e,slot])=>{if(slot==='y2')return[3,0];if(e.k==='under')return[0,Math.abs(e.tx-e.sx)];const tx=e.k==='lane'?laneX(e):e.tx;return tx>=e.sx?[1,-e.sx]:[2,e.sx];};
+for(const list of Object.values(gaps)) list.sort((a,b)=>{const x=ord(a),y=ord(b);return x[0]-y[0]||x[1]-y[1];});
+const gapH=g=>Math.max(g<0?24:GAP,(gaps[g]?.length||0)*TRACK+(gaps[g]?46:0))+(g===gStart-1?60:0);
+
+/* ---------- flow cards ---------- */
+const canvas=$('canvas'), svg=$('svg'), NS='http://www.w3.org/2000/svg';
+const loopIds=new Set(EDGES.filter(e=>e.back).flatMap(e=>[e.s.id,e.t.id]));
+for(const n of NODES){
+  const el=document.createElement('div');
+  el.className='node t-'+(TYPES[n.type]?n.type:'say'); el.dataset.id=n.id; el.tabIndex=0;
+  el.setAttribute('role','button'); el.setAttribute('aria-label',n.id+' '+n.label);
+  const badges=(n.type==='action'?'<span class="badge b-act">Backend</span>':'')+(loopIds.has(n.id)?'<span class="badge b-loop">Loop</span>':'')+(n.ends?'<span class="badge b-end">Ends call</span>':'')+(n.todo?'<span class="badge b-todo">TBD</span>':'');
+  let b=n.script?'<div class="ns">'+fmt(n.script)+'</div>':n.summary?'<div class="np">'+fmt(n.summary)+'</div>':'';
+  b+='<div class="id">'+esc(n.id)+(n.global?' · global node':'')+'</div>';
+  if(n.decision) b+='<div class="ndc x"><b>'+esc(n.decision.title)+'</b>'+fmt(n.decision.text)+'</div>';
+  if(n.note) b+='<div class="nn x">'+fmt(n.note)+'</div>';
+  if(n.todo) b+='<div class="nn todo x">'+fmt(n.todo)+'</div>';
+  el.innerHTML='<div class="nh"><span class="ni" aria-hidden="true">'+icon(n.type)+'</span><span class="nt">'+esc(n.label)+'</span>'+badges+'<button class="chev" type="button" aria-expanded="true" aria-label="Expand or collapse '+esc(n.id)+'">▾</button></div><div class="nb">'+b+'</div>';
+  canvas.appendChild(el); EL[n.id]=el;
+}
+let glabel=null;
+if(globals.length){glabel=document.createElement('div');glabel.className='glabel';glabel.textContent='Global nodes: can trigger at any point in the call, then the call returns to where it was';canvas.appendChild(glabel);}
+// paths and labels are made once; layout only moves them
+const drawn=new Set();
+for(const e of EDGES){
+  e.p=document.createElementNS(NS,'path'); e.p.setAttribute('class',e.back?'back':''); e.p.setAttribute('marker-end',e.back?'url(#mb)':'url(#mf)'); svg.appendChild(e.p);
+  const key=e.label+'>'+e.t.id; // one label per (label, target): fan-in edges repeat it otherwise
+  if(e.label&&!drawn.has(key)){drawn.add(key);e.lab=document.createElement('div');e.lab.className='el'+(e.back?' back':'');e.lab.textContent=e.label;canvas.appendChild(e.lab);}
+}
+const outN=n=>EDGES.filter(e=>e.s===n).length;
+
+function layout(){
+  for(const n of NODES) n.h=EL[n.id].offsetHeight;
+  const rowH=[], top=[], bot=[];
+  for(const n of NODES) rowH[n.r]=Math.max(rowH[n.r]||0,n.h);
+  let y=gapH(-1);
+  for(let r=0;r<=maxR;r++){top[r]=y;bot[r]=y+(rowH[r]||0);y=bot[r]+gapH(r);}
+  for(const [g,list] of Object.entries(gaps)) list.forEach(([e,slot],i)=>e[slot]=(g<0?0:bot[g])+18+TRACK*i);
+  for(const n of NODES){n.y=top[n.r];EL[n.id].style.cssText+='left:'+n.x+'px;top:'+n.y+'px';}
+  if(glabel) glabel.style.top=(top[gStart]-36)+'px';
+  const w=padL+(maxC-minC)*COLW+W+padR, h=bot[maxR]+40;
+  canvas.style.width=w+'px'; canvas.style.height=h+'px';
+  const boxes=[];
+  for(const e of EDGES){
+    const sB=e.s.y+e.s.h, tT=e.t.y, p=e.k==='under'?[[e.sx,sB],[e.sx,e.y1],[e.tx,e.y1],[e.tx,e.t.y+e.t.h]]
+      :e.k==='lane'?[[e.sx,sB],[e.sx,e.y1],[laneX(e),e.y1],[laneX(e),e.y2],[e.tx,e.y2],[e.tx,tT]]
+      :e.y1==null?[[e.sx,sB],[e.tx,tT]]:[[e.sx,sB],[e.sx,e.y1],[e.tx,e.y1],[e.tx,tT]];
+    e.p.setAttribute('d','M'+p.join('L'));
+    if(!e.lab) continue;
+    let [lx,ly]=e.k==='lane'?[laneX(e),(e.y1+e.y2)/2]:outN(e.s)>2?[e.tx,e.k==='under'?p[3][1]+14:tT-14]:mid(p);
+    const lw=e.label.length*6.6+18;
+    for(let i=1;i<12&&boxes.some(b=>Math.abs(b[0]-lx)<(b[2]+lw)/2&&Math.abs(b[1]-ly)<20);i++) ly+=(i%2?1:-1)*22*i;
+    boxes.push([lx,ly,lw]); e.lab.style.left=lx+'px'; e.lab.style.top=ly+'px';
+  }
+}
+// label spot: middle of the longest horizontal run, else of the longest vertical run
+function mid(p){
+  let best=null,bl=60;
+  for(let i=1;i<p.length;i++){const [a,b]=[p[i-1],p[i]];if(a[1]===b[1]&&Math.abs(b[0]-a[0])>bl){bl=Math.abs(b[0]-a[0]);best=[(a[0]+b[0])/2,a[1]];}}
+  if(best) return best; bl=-1;
+  for(let i=1;i<p.length;i++){const [a,b]=[p[i-1],p[i]];if(Math.abs(b[1]-a[1])>bl){bl=Math.abs(b[1]-a[1]);best=[a[0],(a[1]+b[1])/2];}}
+  return best;
+}
+let raf=0; const ro=new ResizeObserver(()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;layout();});});
+NODES.forEach(n=>ro.observe(EL[n.id]));
+
+/* ---------- selection and side panel ---------- */
+let act=null;
+function unmark(){canvas.classList.remove('sel');canvas.querySelectorAll('.hl').forEach(x=>{x.classList.remove('hl');if(x.tagName==='path')x.setAttribute('marker-end',x.classList.contains('back')?'url(#mb)':'url(#mf)');});canvas.querySelectorAll('.on,.rel').forEach(x=>x.classList.remove('on','rel'));}
+function close(){act=null;unmark();$('panel').classList.remove('open');$('panel').inert=true;}
+function select(id){
+  if(act===id) return close();
+  unmark(); act=id; canvas.classList.add('sel'); EL[id].classList.add('on');
+  for(const e of EDGES) if(e.s.id===id){EL[e.t.id].classList.add('rel');e.p.classList.add('hl');e.p.setAttribute('marker-end','url(#mh)');e.lab?.classList.add('hl');}
+  panel(BY[id]);
+}
+function go(e){return '<button class="go'+(e.back?' back':'')+'" type="button" data-go="'+esc(e.id)+'"><b>'+esc(e.label||'next')+'</b><span>'+esc(e.name)+'</span>'+(e.desc?'<p>'+fmt(e.desc)+'</p>':'')+'</button>';}
+function panel(n){
+  const inc=EDGES.filter(e=>e.t===n), out=EDGES.filter(e=>e.s===n), t=TYPES[n.type]?n.type:'say';
+  let h='<span class="tag" style="background:var(--'+t+')">'+TYPES[t][1]+(n.global?' · global':'')+'</span><div class="id">'+esc(n.id)+'</div><h3>'+esc(n.label)+'</h3>';
+  if(n.script) h+='<h4>What '+esc(M.agent||'the agent')+' says</h4><div class="ns">'+fmt(n.script)+'</div>';
+  if(n.summary) h+='<h4>Logic</h4><div class="np">'+fmt(n.summary)+'</div>';
+  if(n.steps) h+='<h4>What happens here</h4><ol class="steps">'+n.steps.map(s=>'<li>'+fmt(s)+'</li>').join('')+'</ol>';
+  if(n.decision) h+='<h4>'+esc(n.decision.title)+'</h4><div class="ndc">'+fmt(n.decision.text)+'</div>';
+  if(n.note) h+='<h4>Note</h4><div class="nn">'+fmt(n.note)+'</div>';
+  if(n.todo) h+='<h4>To confirm</h4><div class="nn todo">'+fmt(n.todo)+'</div>';
+  if(inc.length) h+='<h4>Comes from ('+inc.length+')</h4>'+inc.map(e=>go({id:e.s.id,label:e.label,name:e.s.label,back:e.back})).join('');
+  if(out.length) h+='<h4>Leads to ('+out.length+')</h4>'+out.map(e=>go({id:e.t.id,label:e.label,name:'→ '+e.t.label,desc:e.desc,back:e.back})).join('');
+  else if(n.ends) h+='<h4>Next</h4><div class="np">The call ends here.</div>';
+  $('pbody').innerHTML=h; $('panel').inert=false; $('panel').classList.add('open'); $('panel').scrollTop=0;
+}
+function jump(id){
+  if(BY[id]){act=null;select(id);EL[id].scrollIntoView({behavior:'smooth',block:'center',inline:'center'});return;}
+  const c=$('c-'+id); if(!c) return;
+  if(c.tagName==='DETAILS') c.open=true;
+  c.scrollIntoView({behavior:'smooth',block:'center'}); c.classList.add('flash'); setTimeout(()=>c.classList.remove('flash'),1600);
+}
+canvas.addEventListener('click',ev=>{
+  const el=ev.target.closest('.node'); if(!el) return close();
+  if(ev.target.closest('.nh')) return setMin(el,!el.classList.contains('min'));
+  select(el.dataset.id);
+});
+canvas.addEventListener('keydown',ev=>{const el=ev.target.closest('.node');if(el&&ev.target===el&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();select(el.dataset.id);}});
+$('wrap').addEventListener('click',ev=>{if(ev.target===$('wrap'))close();});
+$('pbody').addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b)jump(b.dataset.go);});
+$('pclose').addEventListener('click',close);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){close();$('dd').hidden=true;}});
+
+/* ---------- sections ---------- */
+const SECS=D.sections||[];
+function card(c){
+  const t=TYPES[c.type]?c.type:'say';
+  const derived=!c.script&&!c.summary;
+  const pv=c.script||c.summary||(c.rows?.[0]?c.rows[0].join(': '):'')||(c.list||[]).slice(0,4).join(' · ');
+  let b='';
+  if(c.en) b+='<div class="en">'+fmt(c.en)+'</div>';
+  if(c.script&&c.summary) b+='<div class="np">'+fmt(c.summary)+'</div>';
+  if(c.rows) b+='<table class="rows">'+c.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+fmt(r[1])+'</td></tr>').join('')+'</table>';
+  if(c.list) b+='<div class="chips">'+c.list.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';
+  if(c.text) b+='<div class="nn">'+fmt(c.text)+'</div>';
+  const head='<div class="nh"><span class="ni" aria-hidden="true">'+icon(t)+'</span><span class="nt">'+esc(c.title)+'</span>'+(t==='action'?'<span class="badge b-act">Backend</span>':'')+'</div>';
+  const pvh=pv?'<div class="pv'+(derived?' d':'')+'"><div class="'+(c.script?'ns':'np')+'">'+fmt(pv)+'</div></div>':'';
+  return b?'<details class="card t-'+t+'" id="c-'+esc(c.id)+'"><summary>'+head+pvh+'</summary><div class="nb">'+b+'</div></details>'
+          :'<div class="card t-'+t+'" id="c-'+esc(c.id)+'">'+head+pvh+'</div>';
+}
+let sh='';
+for(const s of SECS) sh+='<section id="sec-'+esc(s.id)+'"><div class="sh"><h2>'+esc(s.title)+'</h2><p>'+fmt(s.blurb||'')+'</p><div class="tools"><button class="btn" data-open="'+esc(s.id)+'" type="button">Expand</button><button class="btn" data-close="'+esc(s.id)+'" type="button">Collapse</button></div></div>'
+  +(s.intro?'<div class="intro">'+fmt(s.intro)+'</div>':'')+'<div class="grid">'+(s.cards||[]).map(card).join('')+'</div></section>';
+if(D.notes?.length) sh+='<section id="sec-notes"><div class="sh"><h2>Config notes and gaps to confirm</h2><p>'+esc([M.agentId&&'Agent '+M.agentId,M.version&&'version '+M.version].filter(Boolean).join(' · '))+'</p></div><ol class="notes">'+D.notes.map(t=>'<li>'+fmt(t)+'</li>').join('')+'</ol></section>';
+$('sections').innerHTML=sh;
+
+/* ---------- expand / collapse ---------- */
+function setMin(el,min){el.classList.toggle('min',min);el.querySelector('.chev').setAttribute('aria-expanded',String(!min));}
+function setSec(id,open){if(id==='flow')NODES.forEach(n=>setMin(EL[n.id],!open));else document.querySelectorAll('#sec-'+CSS.escape(id)+' details').forEach(d=>d.open=open);}
+const ALL=['flow',...SECS.map(s=>s.id)];
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-open],[data-close]');if(!b)return;const k=b.dataset.open??b.dataset.close,open='open' in b.dataset;(k==='*'?ALL:[k]).forEach(x=>setSec(x,open));});
+addEventListener('beforeprint',()=>ALL.forEach(k=>setSec(k,true)));
+
+/* ---------- header: pills, nav, legend ---------- */
+const backs=EDGES.filter(e=>e.back).length;
+$('pills').innerHTML=(M.langLabel?'<span class="pill">'+esc(M.langLabel)+'</span>':'')+'<span class="pill"><b>'+flow.length+'</b> nodes</span>'+(globals.length?'<span class="pill"><b>'+globals.length+'</b> global</span>':'')+(backs?'<span class="pill"><b>'+backs+'</b> loop-backs</span>':'');
+$('nav').innerHTML=[['flow','Call flow',flow.length],...SECS.map(s=>[s.id,s.title,s.count??(s.cards||[]).length])].map(([id,t,c])=>'<a href="#sec-'+esc(id)+'">'+esc(t)+'<b>'+esc(c)+'</b></a>').join('')
+  +(D.notes?.length?'<a href="#sec-notes">Notes<b>'+D.notes.length+'</b></a>':'')+'<span class="sp"></span><button class="btn pri" data-open="*" type="button">Expand all</button><button class="btn" data-close="*" type="button">Collapse all</button>';
+const used=new Set(NODES.map(n=>n.type));
+$('legend').innerHTML=Object.entries(TYPES).filter(([k])=>used.has(k)).map(([k,[,l]])=>'<span><i class="sw" style="background:var(--'+k+')"></i>'+esc(l)+'</span>').join('')
+  +'<span><i class="ln"></i>next step</span><span><i class="ln back"></i>loop back</span><span>Click a card header to expand it, the card body to trace its next steps.</span>';
+const links=[...$('nav').querySelectorAll('a')];
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.hash==='#'+e.target.id));},{rootMargin:'-130px 0px -65% 0px'});
+document.querySelectorAll('section').forEach(s=>io.observe(s));
+
+/* ---------- search over nodes and cards ---------- */
+const IDX=[...NODES.map(n=>({id:n.id,title:n.label,text:[n.id,n.label,n.script,n.summary,n.note,n.todo,n.decision?.text,...(n.steps||[])].join(' ')})),
+  ...SECS.flatMap(s=>(s.cards||[]).map(c=>({id:c.id,title:c.title,text:[c.id,c.title,c.script,c.en,c.summary,c.text,...(c.rows||[]).flat(),...(c.list||[])].join(' ')})))]
+  .map(x=>({...x,text:x.text.toLowerCase()}));
+const q=$('q'), dd=$('dd');
+const find=v=>{v=v.trim().toLowerCase();return v?IDX.filter(x=>x.text.includes(v)).slice(0,30):[];};
+q.addEventListener('input',()=>{const m=find(q.value);dd.hidden=!q.value.trim();dd.innerHTML=m.length?m.map(x=>'<button type="button" data-go="'+esc(x.id)+'"><small>'+esc(x.id)+'</small>'+esc(x.title)+'</button>').join(''):'<p>No match</p>';});
+q.addEventListener('keydown',ev=>{if(ev.key==='Enter'){const m=find(q.value);if(m.length){jump(m[0].id);dd.hidden=true;}}});
+dd.addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b){jump(b.dataset.go);dd.hidden=true;}});
+document.addEventListener('click',ev=>{if(!ev.target.closest('.search'))dd.hidden=true;});
+
+// opens collapsed; a link ending in #full opens everything
+const full=()=>location.hash==='#full';
+ALL.forEach(k=>setSec(k,full()));
+addEventListener('hashchange',()=>{if(full())ALL.forEach(k=>setSec(k,true));});
+layout();
+})();
+</script>
+</body>
+</html>

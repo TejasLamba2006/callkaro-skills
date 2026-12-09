@@ -15,6 +15,7 @@ I put these together after clicking through the dashboard and reading the docs e
 - `callkaro-ai-auditor` for AI Auditor: audit strategy, filters, sampling, extra variables, Audit Reports (strategy and batch views), scores, issue severity, turning findings into fixes
 - `callkaro-funnel-report` for conversion funnel reports: ask-first discovery, cku pull, stage rules, LLM drop-reason audit, multi-sheet Excel workbook, A4 RCA PDF, independent verification
 - `callkaro-ultimate-rca` for a full agent RCA from six inputs: lead-level funnel with minutes and cost per lead, every call read by subagents (call flow, functions, capability and language switches), disposition by funnel stage, and an Issues sheet (exact script line, step-by-step fix, 3+ sample calls) ready for Google Sheets and a manual listening pass
+- `callkaro-make-callflow` for a self-contained, CallKaro-branded interactive HTML call-flow page of an agent version, with the client logo fetched from their site: auto-laid-out nodes with spoken lines, decisions, loop-backs and global nodes, click-to-trace panel, search, and cards for objections, guardrails, config and post-call fields
 - `callkaro-chat-agents` for WhatsApp and Instagram chat agents
 - `callkaro-calls-api` for outbound calls, campaigns, schedules, history
 - `callkaro-webhooks` for realtime events like call ended and message status
@@ -37,14 +38,14 @@ I put these together after clicking through the dashboard and reading the docs e
 
 ### Claude Code plugin (recommended)
 
-This repo is a Claude Code plugin marketplace. One plugin, twenty-six skills.
+This repo is a Claude Code plugin marketplace. One plugin, twenty-seven skills.
 
 ```
 /plugin marketplace add TejasLamba2006/callkaro-skills
 /plugin install callkaro-skills@callkaro
 ```
 
-Restart Claude Code after install. Type `/` plus the skill name to confirm it shows up, e.g. `/callkaro-calls-api`. The plugin manifest lives in `.claude-plugin/` and lists all twenty-six skills, so updates come through `/plugin update`.
+Restart Claude Code after install. Type `/` plus the skill name to confirm it shows up, e.g. `/callkaro-calls-api`. The plugin manifest lives in `.claude-plugin/` and lists all twenty-seven skills, so updates come through `/plugin update`.
 
 ### npx skills CLI (any harness)
 
@@ -110,7 +111,7 @@ Pick the skill that matches your task. Each SKILL.md has the endpoints, payloads
 
 ## Sources
 
-All content comes from https://docs.callkaro.ai (213 pages, last checked 8 Dec 2026; every page is also served as markdown at `<url>.md`, with an index at `/llms.txt`) plus a live pass over the dashboard. If docs and dashboard disagree, trust the dashboard and file it as a bug.
+All content comes from https://docs.callkaro.ai (213 pages, last checked 9 Dec 2026; every page is also served as markdown at `<url>.md`, with an index at `/llms.txt`) plus a live pass over the dashboard. If docs and dashboard disagree, trust the dashboard and file it as a bug.
 
 ### Credits for `callkaro-conversational-voice`
 

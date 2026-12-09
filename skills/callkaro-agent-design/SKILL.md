@@ -52,7 +52,7 @@ Types 2 and 3 only. `null` (default) leaves switching to the primary LLM through
 - `min_confidence`: `0`–`1`, default `0.5`. `max_history_turns`: integer `1`–`50`, default `20`.
 - No extra keys are allowed. The object is replaced whole on save. Types 0 and 1 must leave it `null` or omit it.
 - Every capability/node needs a `description` string: short description of what it handles. Decision model reads this on types 2 and 3; otherwise unused. Missing description only warns in UI, leaving decision model without context.
-- Avoid `extract_variables` with `is_required: true`: the node cannot exit until required values are collected, holding back decision-model switches. The editor warns but does not block.
+- Avoid `extract_variables` with `is_required: true`: the node cannot exit until required values are collected, holding back decision-model switches. The editor warns but does not block. Docs (8 Dec 2026): with Switch Nodes Using set to Advanced, never mark them Required.
 
 ### Multi-prompt mechanics (type 2)
 

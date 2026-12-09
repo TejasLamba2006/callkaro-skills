@@ -136,7 +136,7 @@ One agent, many versions (language, city, goal). Run standard split by percent, 
 ((metadata.age >= 25) AND (metadata.plan == 'enterprise'))
 ```
 
-Rules run top down, first match wins (or route with a JavaScript `route(context)` function instead: `advancedAbTestMode: "js"`, dry-run with `cku agents ab-advanced <id> --test --js @route.js --metadata '{...}'`; see `REFERENCE-settings-playbook.md`). Text compare is case insensitive. Missing metadata matches `!=` but not `==`. A rule returns a Version directly, or a Language (then standard split, published version, default config in that order). Splits inside a rule must total 100.
+Rules run top down, first match wins (or route with a JavaScript `route(context)` function instead: `advancedAbTestMode: "js"`, dry-run with `cku agents ab-advanced <id> --test --js @route.js --metadata '{...}'`; see `REFERENCE-settings-playbook.md`). Text compare is case insensitive. Missing metadata matches `!=` but not `==`. A rule returns a Version directly, or a Language (then standard split, published version, default config in that order). Splits inside a rule must total 100, and a weighted split picks again on every call, so a repeat customer can land on a different version each time (docs, 8 Dec 2026).
 
 **Always end the rule chain with a trailing `else`.** City/state rules are string equality on whatever key the CRM sends (`lead_information_city` in the Spinny account). Without a final else, leads whose city key is missing or spelled differently fall through to standard A/B and then published-version resolution — not necessarily your base version. Missing metadata matches `!=` but never `==`, so an equality-based chain silently drops those leads.
 
@@ -200,7 +200,7 @@ Starting points from the team that builds these agents. Where they differ from t
   - Pair it with one line in `model_response_snippet`: "Never write function names such as end_call in your reply: call the function, do not say it." The settings hide the symptom; the snippet line stops the model producing it.
   - Before pushing, read the target version's current list and merge; never overwrite a list someone added to on the dashboard.
 - **Silence**: for multilingual agents silence messages follow the language of the conversation at that moment.
-- **Publishing**: the first version in a language is published automatically; later ones only when asked. Work in a new version (`cku agents clone-version`, then `cku agents update --versions <new>`); never edit a live version; do not change routing, phone numbers or A/B rules unless asked.
+- **Publishing**: each version carries its own language and a new pathway version defaults to English (docs, 8 Dec 2026), so set it on every clone. The first version in a language is published automatically; later ones only when asked. Work in a new version (`cku agents clone-version`, then `cku agents update --versions <new>`); never edit a live version; do not change routing, phone numbers or A/B rules unless asked.
 
 Design, prompt, function, post-call, review and QA guidance for these agents: `callkaro-agent-design`, `callkaro-conversational-agents`, `callkaro-functions`, `callkaro-post-call`, `callkaro-agent-review-debug`, `callkaro-qa-framework`.
 

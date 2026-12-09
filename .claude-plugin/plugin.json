@@ -42,7 +42,8 @@
     "./skills/callkaro-ai-auditor/",
     "./skills/callkaro-funnel-report/",
     "./skills/callkaro-language-packs/",
-    "./skills/callkaro-ultimate-rca/"
+    "./skills/callkaro-ultimate-rca/",
+    "./skills/callkaro-make-callflow/"
   ],
-  "version": "1.16.1"
+  "version": "1.17.0"
 }

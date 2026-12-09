@@ -62,6 +62,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn{font-size:12.5px;font-weight:600;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 11px}
 .btn:hover,.nav a:hover,.theme:hover{border-color:var(--plum);color:var(--plum)}
 .nav a.on:hover{color:var(--on-plum)}
+.btn[aria-pressed=true]{border-color:var(--plum);color:var(--plum);background:var(--soft)}
 .btn.pri{background:var(--plum);border-color:var(--plum);color:var(--on-plum)}.btn.pri:hover{filter:brightness(1.08);color:var(--on-plum)}
 .search input:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 3px var(--ring)}
 .foot{display:flex;align-items:center;justify-content:center;gap:8px;padding:22px;color:var(--ink4);font-size:12px;border-top:1px solid var(--line)}.foot img{width:18px;height:18px}
@@ -81,7 +82,8 @@ section{scroll-margin-top:120px}
 
 /* flow canvas */
 .wrap{overflow:auto;padding:24px;background:radial-gradient(circle,var(--dot) 1.2px,transparent 1.2px) 0 0/24px 24px}
-.canvas{position:relative;margin:0 auto}
+.fit{position:relative;margin:0 auto}
+.canvas{position:relative;transform-origin:0 0}
 .canvas svg{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .canvas svg>path{fill:none;stroke:var(--edge);stroke-width:2.2;stroke-linejoin:round}
 .canvas svg>path.back{stroke:var(--edgeb);stroke-dasharray:7 5}
@@ -159,7 +161,7 @@ details[open] .pv.d{display:none}
 </style>
 </head>
 <body>
-<header class="top">
+<header class="top" id="top">
   <div class="bar">
     <a class="ck" href="https://callkaro.ai" target="_blank" rel="noopener"><img src="__CK_LOGO__" alt="CallKaro AI"><b>CallKaro<span> AI</span></b></a>
     <div class="logo" id="logo"></div>
@@ -177,16 +179,16 @@ details[open] .pv.d{display:none}
   <div class="legend" id="legend"></div>
   <section id="sec-flow">
     <div class="sh"><h2>Call flow</h2><p id="flowNote"></p>
-      <div class="tools"><button class="btn" data-open="flow" type="button">Expand</button><button class="btn" data-close="flow" type="button">Collapse</button></div></div>
+      <div class="tools"><button class="btn" id="fitb" type="button" aria-pressed="false">Fit to screen</button><button class="btn" data-open="flow" type="button">Expand</button><button class="btn" data-close="flow" type="button">Collapse</button></div></div>
   </section>
 </main>
-<div class="wrap" id="wrap"><div class="canvas" id="canvas">
+<div class="wrap" id="wrap"><div class="fit" id="fit"><div class="canvas" id="canvas">
   <svg id="svg" xmlns="http://www.w3.org/2000/svg"><defs>
     <marker id="mf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--edge)"/></marker>
     <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--edgeb)"/></marker>
     <marker id="mh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
   </defs></svg>
-</div></div>
+</div></div></div>
 <main class="wide" id="sections"></main>
 <aside class="panel" id="panel" aria-label="Node details" inert>
   <button class="pc" id="pclose" type="button" aria-label="Close">×</button>
@@ -263,16 +265,28 @@ const laneX=e=>e.side==='L'?padL-30-LANE*e.lane:padL+(maxC-minC)*COLW+W+30+LANE*
 // ports: spread edges along the bottom (out) and top or bottom (in) of each card, ordered by where they go
 const far=e=>e.k==='lane'?(e.side==='L'?-1e9:1e9):null;
 const spread=(list,key,set)=>{list.sort((a,b)=>key(a)-key(b));const k=list.length,step=k>1?Math.min(36,(W-60)/(k-1)):0;list.forEach((e,i)=>set(e,(i-(k-1)/2)*step));};
+// bundles: down edges from one row into one target with one label share a track, an entry point and a label
+const bundles=new Map();
+for(const e of EDGES) if(e.k==='down'){const k=[e.t.id,e.s.r,e.label||'',e.back].join('|');bundles.has(k)?bundles.get(k).push(e):bundles.set(k,[e]);}
+for(const b of bundles.values()) if(b.length>1) b.forEach(e=>e.bundle=b);
+const avgX=b=>b.reduce((t,e)=>t+e.s.x,0)/b.length;
 for(const n of NODES){
   spread(EDGES.filter(e=>e.s===n),e=>far(e)??e.t.x,(e,v)=>e.sx=n.x+W/2+v);
-  spread(EDGES.filter(e=>e.t===n&&e.k!=='under'),e=>far(e)??e.s.x,(e,v)=>e.tx=n.x+W/2+v);
+  const ins=[...new Set(EDGES.filter(e=>e.t===n&&e.k!=='under').map(e=>e.bundle||e))];
+  spread(ins,g=>g.length?avgX(g):far(g)??g.s.x,(g,v)=>(g.length?g:[g]).forEach(e=>e.tx=n.x+W/2+v));
   spread(EDGES.filter(e=>e.t===n&&e.k==='under'),e=>e.s.x,(e,v)=>e.tx=n.x+W/2+v);
+}
+// a lone edge whose ends overlap drops straight instead of taking a small sideways step
+const inside=(x,n)=>x>n.x+20&&x<n.x+W-20;
+for(const e of EDGES) if(e.k==='down'&&!e.bundle){
+  if(EDGES.filter(x=>x.t===e.t&&x.k!=='under').length===1&&inside(e.sx,e.t)) e.tx=e.sx;
+  else if(EDGES.filter(x=>x.s===e.s).length===1&&inside(e.tx,e.s)) e.sx=e.tx;
 }
 // horizontal tracks per gap (gap g sits below row g; -1 is the top margin)
 const gaps={}, track=(g,e,slot)=>{(gaps[g]??=[]).push([e,slot]);};
 for(const e of EDGES) if(e.k==='under') track(e.s.r,e,'y1');
 for(const e of EDGES){
-  if(e.k==='down'&&Math.abs(e.sx-e.tx)>=2) track(e.s.r,e,'y1');
+  if(e.k==='down'&&(e.bundle?e.bundle[0]===e:Math.abs(e.sx-e.tx)>=2)) track(e.s.r,e,'y1');
   if(e.k==='lane'){track(e.s.r,e,'y1');track(e.t.r-1,e,'y2');}
 }
 // order tracks to cut crossings: same-row loops nearest the cards (short spans first),
@@ -315,10 +329,14 @@ function layout(){
   let y=gapH(-1);
   for(let r=0;r<=maxR;r++){top[r]=y;bot[r]=y+(rowH[r]||0);y=bot[r]+gapH(r);}
   for(const [g,list] of Object.entries(gaps)) list.forEach(([e,slot],i)=>e[slot]=(g<0?0:bot[g])+18+TRACK*i);
+  for(const e of EDGES) if(e.bundle) e.y1=e.bundle[0].y1;
   for(const n of NODES){n.y=top[n.r];EL[n.id].style.cssText+='left:'+n.x+'px;top:'+n.y+'px';}
   if(glabel) glabel.style.top=(top[gStart]-36)+'px';
   const w=padL+(maxC-minC)*COLW+W+padR, h=bot[maxR]+40;
   canvas.style.width=w+'px'; canvas.style.height=h+'px';
+  // fit: whole flow in one screen below the sticky header (width and height), never enlarged
+  const k=fitOn?Math.min(1,($('wrap').clientWidth-48)/w,(innerHeight-$('top').offsetHeight-60)/h):1;
+  canvas.style.transform=k<1?'scale('+k+')':''; $('fit').style.width=w*k+'px'; $('fit').style.height=h*k+'px';
   const boxes=[];
   for(const e of EDGES){
     const sB=e.s.y+e.s.h, tT=e.t.y, p=e.k==='under'?[[e.sx,sB],[e.sx,e.y1],[e.tx,e.y1],[e.tx,e.t.y+e.t.h]]
@@ -326,9 +344,11 @@ function layout(){
       :e.y1==null?[[e.sx,sB],[e.tx,tT]]:[[e.sx,sB],[e.sx,e.y1],[e.tx,e.y1],[e.tx,tT]];
     e.p.setAttribute('d','M'+p.join('L'));
     if(!e.lab) continue;
-    let [lx,ly]=e.k==='lane'?[laneX(e),(e.y1+e.y2)/2]:outN(e.s)>2?[e.tx,e.k==='under'?p[3][1]+14:tT-14]:mid(p);
+    const atTop=e.k!=='lane'&&e.k!=='under'&&(e.bundle||outN(e.s)>2);
+    let [lx,ly]=e.k==='lane'?[laneX(e),(e.y1+e.y2)/2]:e.bundle||outN(e.s)>2?[e.tx,e.k==='under'?p[3][1]+14:tT-14]:mid(p);
     const lw=e.label.length*6.6+18;
-    for(let i=1;i<12&&boxes.some(b=>Math.abs(b[0]-lx)<(b[2]+lw)/2&&Math.abs(b[1]-ly)<20);i++) ly+=(i%2?1:-1)*22*i;
+    // a label just above its target card only moves up, so a card never covers it
+    for(let i=1;i<12&&boxes.some(b=>Math.abs(b[0]-lx)<(b[2]+lw)/2&&Math.abs(b[1]-ly)<20);i++) ly=atTop?ly-22:ly+(i%2?1:-1)*22*i;
     boxes.push([lx,ly,lw]); e.lab.style.left=lx+'px'; e.lab.style.top=ly+'px';
   }
 }
@@ -341,17 +361,22 @@ function mid(p){
   return best;
 }
 let raf=0; const ro=new ResizeObserver(()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;layout();});});
-NODES.forEach(n=>ro.observe(EL[n.id]));
+NODES.forEach(n=>ro.observe(EL[n.id])); ro.observe($('wrap'));
+// fit to screen: scales the whole flow to the page width; cards stay clickable
+let fitOn=false;
+$('fitb').addEventListener('click',()=>{fitOn=!fitOn;$('fitb').setAttribute('aria-pressed',String(fitOn));$('fitb').textContent=fitOn?'Actual size':'Fit to screen';layout();$('sec-flow').scrollIntoView();});
+addEventListener('resize',()=>{if(fitOn)layout();});
 
 /* ---------- selection and side panel ---------- */
 let act=null;
 function unmark(){canvas.classList.remove('sel');canvas.querySelectorAll('.hl').forEach(x=>{x.classList.remove('hl');if(x.tagName==='path')x.setAttribute('marker-end',x.classList.contains('back')?'url(#mb)':'url(#mf)');});canvas.querySelectorAll('.on,.rel').forEach(x=>x.classList.remove('on','rel'));}
-function close(){act=null;unmark();$('panel').classList.remove('open');$('panel').inert=true;}
-function select(id){
-  if(act===id) return close();
+function close(h){act=null;unmark();$('panel').classList.remove('open');$('panel').inert=true;if(!h&&history.state?.sel)history.pushState({sel:null},'',location.pathname+location.search);}
+function select(id,h){
+  if(act===id) return close(h);
   unmark(); act=id; canvas.classList.add('sel'); EL[id].classList.add('on');
-  for(const e of EDGES) if(e.s.id===id){EL[e.t.id].classList.add('rel');e.p.classList.add('hl');e.p.setAttribute('marker-end','url(#mh)');e.lab?.classList.add('hl');}
+  for(const e of EDGES) if(e.s.id===id){EL[e.t.id].classList.add('rel');svg.appendChild(e.p);e.p.classList.add('hl');e.p.setAttribute('marker-end','url(#mh)');e.lab?.classList.add('hl');}
   panel(BY[id]);
+  if(!h) history.pushState({sel:id},'','#n-'+encodeURIComponent(id));
 }
 function go(e){return '<button class="go'+(e.back?' back':'')+'" type="button" data-go="'+esc(e.id)+'"><b>'+esc(e.label||'next')+'</b><span>'+esc(e.name)+'</span>'+(e.desc?'<p>'+fmt(e.desc)+'</p>':'')+'</button>';}
 function panel(n){
@@ -382,7 +407,9 @@ canvas.addEventListener('click',ev=>{
 canvas.addEventListener('keydown',ev=>{const el=ev.target.closest('.node');if(el&&ev.target===el&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();select(el.dataset.id);}});
 $('wrap').addEventListener('click',ev=>{if(ev.target===$('wrap'))close();});
 $('pbody').addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b)jump(b.dataset.go);});
-$('pclose').addEventListener('click',close);
+$('pclose').addEventListener('click',()=>close());
+// history: each selection is one step, so Back walks back through what was opened
+addEventListener('popstate',ev=>{const id=ev.state?.sel;if(id&&BY[id]){if(act!==id)select(id,true);}else if(act)close(true);});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){close();$('dd').hidden=true;}});
 
 /* ---------- sections ---------- */
@@ -443,6 +470,8 @@ const full=()=>location.hash==='#full';
 ALL.forEach(k=>setSec(k,full()));
 addEventListener('hashchange',()=>{if(full())ALL.forEach(k=>setSec(k,true));});
 layout();
+const deep=/^#n-(.+)$/.exec(location.hash), did=deep&&decodeURIComponent(deep[1]);
+if(did&&BY[did]){history.replaceState({sel:did},'');select(did,true);requestAnimationFrame(()=>EL[did].scrollIntoView({block:'center',inline:'center'}));}
 })();
 </script>
 </body>

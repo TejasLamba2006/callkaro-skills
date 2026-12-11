@@ -1093,9 +1093,41 @@ Common ones:
 
 ## Reference
 
-Full flag surface per command group: `REFERENCE.md`.
+**Every command and flag:** [`REFERENCE.md`](./REFERENCE.md) is an index of all command groups; each links to `reference/<group>.md` with every subcommand's usage, description and flags (generated from the CLI's own command tree, all 405 commands as of cku 0.13.0). Open only the group you need. `cku <command> --help` shows the same on a live install.
 
-`cku <group> --help` for any group, `cku --help` for the list.
+Where each group is covered (credential: `ck_` = `cku login`, dashboard = `cku dashboard login`, admin = `cku admin login`, local = no network):
+
+| Group | Credential | Rules and method |
+|---|---|---|
+| `register`, `login`, `logout`, `whoami` | - | "Which account am I acting as?", "When the token stops working" |
+| `accounts` | local | "Which account am I acting as?" (bind a folder with `accounts bind`) |
+| `monitor` | ck_ | "Acting on a client account (monitoring mode)" |
+| `config`, `update`, `skills` | local | "Before anything else", "Skill pack" |
+| `dashboard` | dashboard | "Dashboard commands need a second credential", `dashboard api` escape hatch |
+| `admin` (incl. `admin alerts`, `admin context`) | admin | "Working on an account you are not a user in", "Newer commands" |
+| `agents` | ck_ (+ dashboard for `save-v2`, `delete-version`) | "Agents" and its subsections; design: `callkaro-voice-agents` |
+| `defaults` | ck_ | read before `agents create` ("Since cku 0.12.0") |
+| `models`, `transcribers`, `voices`, `voice-preview` | ck_ / dashboard (`voice-preview`) | "Voices and transcribers" |
+| `calls`, `scheduled` | ck_ / dashboard (`scheduled`) | "Calls"; API: `callkaro-calls-api` |
+| `ongoing` | ck_ | "Calls": `ongoing pause|resume|clear` stop a live queue (account or agent); confirm first |
+| `batches` | ck_ | "Batches" |
+| `numbers`, `verified-numbers`, `dnd`, `compliance` | ck_ / dashboard | "Phone numbers", "DND, feedback, knowledge" |
+| `outbound-strategies` | ck_ | "Since cku 0.12.0"; rules: `callkaro-voice-agents/REFERENCE-settings-playbook.md` |
+| `sim`, `test` | ck_ | "Simulations", "Live test calls"; method: `callkaro-qa-framework` |
+| `analytics`, `analyzers` | ck_ / dashboard | "Analytics"; reports: `callkaro-funnel-report` |
+| `audit-strategies` (alias `audit`) | ck_ | `callkaro-ai-auditor` |
+| `kpi` (alias `kpi-manager`) | ck_ / dashboard (board) | "KPI manager and the pending-task board"; method: `callkaro-kpi-manager` |
+| `feedback`, `ai`, `finetune` | dashboard | "DND, feedback, knowledge, AI drafting" |
+| `kb` (alias `knowledge`) | ck_ / dashboard (`dashboard-*`) | "Since cku 0.11.0", "cku 0.11.1 behaviour" |
+| `chat-agents`, `chat-sim` | ck_ | "Chat agents, audits, secrets"; design: `callkaro-chat-agents` |
+| `chat-audit-strategies` (alias `chat-audit`) | ck_ | "Chat agents, audits, secrets"; `callkaro-ai-auditor` |
+| `secrets` | ck_ | "Chat agents, audits, secrets" (values never in chat) |
+| `workflows` | ck_ | "Workflows"; graphs: `callkaro-workflows` |
+| `contacts` | ck_ | "Contacts / CRM" |
+| `whatsapp`, `wa-campaigns`, `inbox` | ck_ / dashboard | `callkaro-whatsapp` |
+| `widgets` (alias `widget`) | ck_ | `callkaro-widget-integrations` (`widgets create|update|logo|install`) |
+| `team` | ck_ / dashboard (`dashboard-roles`, `members`, ...) | "Since cku 0.11.0" |
+| `folders`, `integrations` | dashboard | "Newer commands"; integrations: `callkaro-widget-integrations` |
 
 ## Handbook step to command map
 

@@ -28,7 +28,7 @@ Consistency check before committing (folder count must equal manifest count; all
 ls skills | wc -l; grep -c '"./skills' .claude-plugin/plugin.json; grep -h '"version"' .claude-plugin/*.json
 ```
 
-Source of truth for platform facts is docs.callkaro.ai (every page also at `<url>.md`, index at `/llms.txt`) plus the live dashboard; when they disagree, dashboard wins. Skills about the `cku` CLI must track the CLI repo (`../callkaro-cli-official`) version they document. README records the docs "last checked" date; update it on a refresh.
+Source of truth for platform facts is docs.callkaro.ai (every page also at `<url>.md`, index at `/llms.txt`) plus the live dashboard; when they disagree, dashboard wins. Skills about the `cku` CLI must track the CLI repo (`../callkaro-cli-official`) version they document. `skills/callkaro-cli/REFERENCE.md` and `reference/*.md` are generated (in the CLI repo: `npm run build && node scripts/gen-cli-reference.js`); never hand-edit them. `node scripts/gen-cli-reference.js --check` there also fails when a command group is missing from the map in `callkaro-cli/SKILL.md` "## Reference". README records the docs "last checked" date; update it on a refresh.
 
 ## Style
 

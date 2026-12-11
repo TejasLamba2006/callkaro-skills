@@ -140,6 +140,9 @@ The "Use when" column is guidance, not a measured rule. Fields are agent-version
 |---|---|---|---|---|
 | AI Auditor | Automatic call review against a strategy | Ongoing quality checks | `cku audit`, audit reports | `callkaro-ai-auditor` |
 | KPI Manager | Business metrics linked to agents, daily RCA, scheduled reports | Finding why a number moved | `cku kpi` | `callkaro-kpi-manager` |
+| Alerts (Intadmin) | Rules that watch one metric per bot (latency, failures, connect/conversion rate, credits, AI Auditor accuracy, SSL expiry) and mail FDEs on a breach; History tab of incidents; checker every 5 min | Catch a broken or slow bot before the client does | Intadmin > Alerts, `cku admin alerts` | `callkaro-cli` |
+| Status tab (Intadmin What to Watch) | Service and subdomain status, SSL expiry | Checking whether an outage is platform-wide | Intadmin What to Watch > Status | none |
+| Test call statistics | Cost, Selling Price and Latency cards with breakdowns, plus Call Logs, for a test call | Judge a version's speed and cost before shipping | test call page | `callkaro-qa-ops` |
 | Call monitoring filters | Filter calls by recording URL (Dec 2026, no docs page yet) besides the usual fields | Find the call behind a shared recording link | Call monitoring dashboard | `callkaro-calls-api` |
 | Monitor Bots tab | Leads, revenue, cost, latency by account/agent/version; pre-post comparison | Judging whether a version change helped | Monitor, Bots tab | `callkaro-funnel-report` |
 | Analytics | Call and conversion analytics | Funnel reporting | `cku analytics` | `callkaro-funnel-report` |

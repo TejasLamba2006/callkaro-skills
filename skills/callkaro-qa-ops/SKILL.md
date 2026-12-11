@@ -11,6 +11,10 @@ Chat assistant for voice agents: build, improve, or review without edits. Sideba
 
 Build from a BRD: attach it (PDF, Word, text, Markdown); AI FDE reads tables, flow diagrams and Hindi PDFs, shows a plan card, and builds after approval. Check the plan against the document; a diagram it could not read is reported, not guessed (https://docs.callkaro.ai/ai-fde/build-and-manage-agents.md). From the BRD, the `callkaro` skill pack generates the SOW, call-flow diagrams and business test cases.
 
+AI FDE chat (Dec 2026): tables download as CSV, and generated reports, recordings, QA sheets and other files come back as download cards or links. Ask for the sheet instead of copying a table out of chat.
+
+**Test call statistics** (Dec 2026): a test call's page shows Cost, Selling Price and Latency cards with a breakdown, plus its Call Logs. Read latency and cost there before shipping a version; a slow or costly test call is a slow or costly production call.
+
 Structured QA and root-cause method: `callkaro-qa-framework`, `callkaro-agent-review-debug`.
 
 ## Audit loop

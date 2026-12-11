@@ -969,6 +969,9 @@ cku contacts attributes delete lead_stage --yes
 ## Newer commands (admin console and dashboard credential)
 
 **Admin console** (`cku admin login` first; the `/monitor/*` cookie, not the `ck_` token):
+- `cku admin alerts list|get <id>|summary|history [--page n]|clients` reads Intadmin > Alerts (cku 0.13.0). A rule watches one metric per bot over a rolling window and mails the client's FDEs on a breach; the checker runs every 5 minutes.
+- `cku admin alerts create|update <id> --name --metric <m> --threshold <n> [--latency <sec>] [--window 15|30|60|360|1440] [--min-calls n] (--clients <ids> | --all-clients) (--bots <ids> | --all-bots) [--hours HH:mm-HH:mm|all-day] [--emails a,b] [--no-client-fdes] [--exclude <ids>] [--remind 0|1|2|4|8|24] [--test-calls] [--set @rule.json] --yes`. Metrics: `slow_calls` (calls whose avg latency is above `--latency`), `avg_latency`, `functions_failed`, `function_failure_rate`, `apis_failed`, `api_failure_rate`, `connect_rate`/`conversion_rate` (fire **below**), `total_calls`, `audited_calls`, `unique_receipts` (fire below, need `--hours`), `credits_used`, `callflow_accuracy`/`function_accuracy`/`postcall_accuracy` (AI Auditor, below, never count test calls), `calls_per_receipt`, `ssl_expiry` (account-wide, no clients or bots). `update` reads the saved rule and changes only the flags you pass.
+- `cku admin alerts enable|disable <id>`, `mute <id> --hours n` (or `--off`), `delete <id> --yes`. Prefer disable or mute over delete: a deleted rule cannot be restored. Creating a rule mails real people; confirm the recipients with the user first.
 - `cku admin context list [--search <text>]`, `search "<query>" [--top-k 3] [--min-score 0.5]`, `add|update <versionId> --description <t> [--use-case <t>] [--tags a,b] [--set @f.json]`, `remove <versionId> --yes`. The FDE reference library on `fde-api.callkaro.ai`. Search before building a new agent, never for translation.
 - `cku admin bot-failures <agentId> [--api] [--response <text>] [--endpoint <url>] [--version <id>] [--start YYYY-MM-DD --end YYYY-MM-DD] [--limit n]`. Without `--response`: failed LLM/TTS response buckets (with `--api`: failed external API calls). With `--response`: the call ids that hit it.
 - `cku admin client-agents <clientId>`, `cku admin client-versions <agentId>`.
@@ -1080,6 +1083,7 @@ Common ones:
 | `Not logged in. Run \`cku login\`` | no session for the account in effect |
 | `the stored token was rejected and could not be renewed` | the `ck_` token died and the account kept no password — run `cku login --password` to store one, or `cku login` to sign in again |
 | `Run \`cku dashboard login\`` | dashboard command (`kpi`, `analyzers`, `sim variables`) with no dashboard session — a *separate* sign-in from `cku login`, and it expires after 24h |
+| `cku admin login` page "refused" / does not load | cku 0.12.0 listened on IPv4 only while the browser resolved `localhost` to IPv6. Fixed in 0.13.0 (`cku update`) |
 | `Run \`cku admin login\`` | `cku admin` command with no admin console session, or one that could not renew (old password session, revoked Google grant). A *third* sign-in, Google-only; the user runs it in a terminal with a browser |
 | `--versions is required to update version field(s)` | version-level field without a target |
 | `Invalid value for "postcallmodel"` | that model is valid for `model` but not for post-call — the slots differ, see `cku models` |

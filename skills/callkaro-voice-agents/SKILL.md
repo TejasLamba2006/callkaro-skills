@@ -85,7 +85,7 @@ Tune speed, stability, similarity boost, style per provider. No emojis or specia
 - Sarvam: best Hindi and Hinglish, 12 Indian languages.
 - Azure: enterprise grade, Indian language coverage.
 - ElevenLabs: pairs with ElevenLabs voice.
-- Soniox: fine tune via UI, multi language, context and translation terms.
+- Soniox: fine tune via UI, multi language, context and translation terms. Upgraded to v6 (Dec 2026). New toggle "Send agent speech to transcriber" = `transcriber.transcriber_agent_text_input` (primary transcriber only, listed in `cku transcribers --provider soniox --fields`): feeds the agent's own lines to Soniox as context. Turn it on when the caller repeats or answers the agent's words (names, numbers, options) and they transcribe wrong; leave it off otherwise. Set it with `cku agents update <id> --versions <v> --set 'transcriber:{transcriber_agent_text_input:true}'` (merged into the saved transcriber, other keys kept).
 
 Provider dropdown in the dashboard (Nov 2026): Deepgram, Sarvam, Azure, Eleven Labs, Soniox, Callkaro, Smallest AI, Cartesia, Gnani. Groq is in older docs but is not offered. The transcriber's Advanced settings (General Context up to 10 pairs, Translation Terms up to 20, Keywords) carry the warning "increases cost, use only when default settings are not performing well".
 
@@ -107,7 +107,7 @@ Context says what kind of call this is and which forms matter; keywords are only
 
 ### Never invent catalogue values — discover them
 
-The official CallKaro skills repo (Mail-Daddy-AI/callkaro-skills) is emphatic about this and it matters: a remembered voice id goes stale or belongs to a different provider. Discover from the CLI:
+The official CallKaro skills repo (Mail-Daddy-AI/callkaro-skills) is emphatic about this and it matters: a remembered voice id goes stale or belongs to a different provider. Before 11 Dec 2026 the dashboard's ElevenLabs list showed duplicates and could save a different voice than the one picked: on an ElevenLabs agent set up before then, check the saved `voice_configuration.voice_id` against the voice you meant (`cku voices` catalogue). Discover from the CLI:
 
 ```bash
 ck voices --providers                          # every provider + models

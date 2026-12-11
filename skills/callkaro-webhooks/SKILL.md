@@ -37,6 +37,8 @@ Turning message events on account wide does not flip every agent on. Each destin
 
 ## call_ended payload
 
+**Test calls fire the webhook too (since Dec 2026).** Filter them on `name`: `outbound-test` (agent configuration page) and `agent-test` (agent dashboard) are test calls; real ones are `outbound`, `outbound-api`, `outbound-scheduled`, `inbound`, `inbound-widget` (https://docs.callkaro.ai/calls/call-types.md). A receiver that writes to a CRM should skip the test types, or route them to a sandbox.
+
 POST JSON. Key fields: `callSid`, `name` (call type), `agent`, `versionId`, `from`, `to`, `recordingUrl`, `call_duration` seconds, `time`, `transcription`, `batchId`, `hangup_reason`, `call_metadata`, `try_count` (-1 inbound, 0 first try), `post_call`, `post_call_detail`, `functions_called` (name, success, timestamp), `disposition_reason`, `conversion_status`, `next_call_scheduled`, `call_link`.
 
 ## Custom session events

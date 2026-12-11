@@ -50,7 +50,7 @@ Subcommands: `login` `whoami` `probe` `logout` `api`
 
 ## `cku admin`
 
-Subcommands: `login` `whoami` `logout` `clients` `client` `coworkers` `impersonate` `analytics` `costs` `recharges` `calls` `bots` `sentry` `recharge` `set` `pause` `resume` `clear` `agent` `numbers` `voice-cache` `bot-failures` `client-agents` `client-versions` `context` `api`
+Subcommands: `login` `whoami` `logout` `clients` `client` `coworkers` `impersonate` `analytics` `costs` `recharges` `calls` `bots` `sentry` `recharge` `set` `pause` `resume` `clear` `agent` `numbers` `voice-cache` `alerts` `bot-failures` `client-agents` `client-versions` `context` `api`
 
 ## `cku models`
 
